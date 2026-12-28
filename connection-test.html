@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scale score connection test</title>
+<style>
+body{margin:0;background:#f6f7f9;color:#1d2433;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:32px auto;padding:24px;background:#fff;border:1px solid #d0d5dd;border-radius:10px}
+h1{font-size:24px;margin:0 0 8px}label{font-weight:600;display:block;margin-top:18px}
+input{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin-top:4px;border:1px solid #98a2b3;border-radius:8px}
+button{font:inherit;min-height:46px;padding:10px 22px;margin:16px 0 4px;border:0;border-radius:8px;background:#002b5c;color:#fff;cursor:pointer}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #7aa7e0;outline-offset:2px}#say{font-weight:600;min-height:1.5em}.ok{color:#1a7f37}.bad{color:#c62828}a{overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>Scale score connection test</h1>
+<p>This sends one made-up score to the band workbook. No student information is used.</p>
+<label for="url">Web app address from Apps Script (ends in /exec)<input id="url" autocomplete="off" spellcheck="false"></label>
+<button id="go" type="button">Send a fake score</button>
+<p id="say" role="status"></p>
+<p id="share" hidden>To try it on a student Chromebook, open this link there and press the button:<br><a id="link"></a></p>
+</main><script>
+const $ = i => document.getElementById(i), good = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+try { const h = decodeURIComponent(location.hash.slice(1)); if (good.test(h)) $('url').value = h; } catch {}
+const say = (t, c) => { $('say').textContent = t; $('say').className = c || ''; };
+$('go').onclick = async () => {
+  const url = $('url').value.trim();
+  if (!good.test(url)) return say('That doesn’t look like the web app address. It starts with https://script.google.com and ends in /exec.', 'bad');
+  $('go').disabled = true; say('Sending…');
+  const body = JSON.stringify({ code: 'TEST', run: 'test-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), mode: 'Test', instrument: 'Trumpet', key: 'B♭', range: '1 octave', seconds: 15, correct: 52, mistakes: 1, step: 4, missed: 'A' });
+  try {
+    const r = await (await fetch(url, { method: 'POST', body, signal: AbortSignal.timeout(30000) })).json();
+    if (r.ok) { say('It worked. Look for a new row on the Scale Playing tab.', 'ok'); $('link').href = $('link').textContent = location.href.split('#')[0] + '#' + encodeURIComponent(url); $('share').hidden = false; }
+    else say(r.why === 'code' ? 'The receiver answered, but the test has expired or setup hasn’t been run. Run setup again, then retry.' : 'The receiver answered, but it couldn’t save the score. Check the workbook address in the script and that you ran setup. (' + r.why + ')', 'bad');
+  } catch (e) { say('No answer from the receiver. Check that “Who has access” is set to Anyone. If it is, the network or the district may be blocking it. (' + e.name + ')', 'bad'); }
+  $('go').disabled = false;
+};
+</script></body></html>
