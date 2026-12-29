@@ -66,6 +66,9 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;p
 @media(max-width:800px){#ladder{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 #logbox th{white-space:normal;vertical-align:bottom}#logbox th,#logbox td{padding:6px 9px}
 #hill em{display:block!important;font-size:16px;font-weight:600}
+#hill.long div{flex:1 1 40px}#hill.tiny{gap:0}#hill.tiny div{flex:1 0 28px}#hill.tiny b{font-size:12px;border-width:1px;width:27px}
+#assigned{border:2px solid var(--accent);border-radius:10px;padding:12px 16px;margin:12px 0 18px}#assigned h3{font:600 17px/1.3 Poppins,system-ui,sans-serif;margin:0 0 4px}
+.job{padding:6px 0}.job+.job{border-top:1px solid var(--line);margin-top:8px}.job button{margin:4px 8px 4px 0}.job .did{background:#effaf2;color:var(--ok);border-color:var(--ok)}
 </style>
 </head>
 <body>
@@ -74,11 +77,13 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;p
 <section class="card" id="stage"><div>
 <h2>Scale playing</h2>
 <p id="link" class="muted"></p>
+<div id="assigned" hidden></div>
 <div class="tabs" role="group" aria-label="Mode"><button type="button" data-mode="practice" aria-pressed="true">Practice</button><button type="button" data-mode="test" aria-pressed="false">Test</button></div>
 <p class="muted" id="about"></p>
 <div class="row">
 <label for="ins">Instrument<select id="ins"></select></label>
 <label for="key">Scale<select id="key"></select></label>
+<fieldset id="f3"><legend>Type</legend><div><label><input type="radio" name="type" value="" checked><span>Major</span></label><label><input type="radio" name="type" value="c"><span>Chromatic</span></label></div></fieldset>
 <fieldset id="f1"><legend>Range</legend><div id="ranges"></div></fieldset>
 <fieldset id="f2"><legend>Time</legend><div><label><input type="radio" name="secs" value="15" checked><span>15 seconds</span></label><label><input type="radio" name="secs" value="30"><span>30 seconds</span></label></div></fieldset>
 </div>
@@ -99,7 +104,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;p
 </div></section>
 <section class="card" id="logbox" hidden><div>
 <h2>Runs since you opened this page</h2>
-<div class="wide"><table><thead><tr><th>Mode</th><th>Instrument</th><th>Concert key</th><th>Range</th><th>Seconds</th><th>Correct</th><th>Mistakes</th><th>Correct per minute</th><th>Step passed</th><th>Saved</th><th>Your correct</th><th>Your mistakes</th></tr></thead><tbody id="log"></tbody></table></div>
+<div class="wide"><table><thead><tr><th>Mode</th><th>Instrument</th><th>Concert scale</th><th>Range</th><th>Seconds</th><th>Correct</th><th>Mistakes</th><th>Correct per minute</th><th>Step passed</th><th>Saved</th><th>Your correct</th><th>Your mistakes</th></tr></thead><tbody id="log"></tbody></table></div>
 <button id="copy" class="secondary" type="button">Copy results</button>
 <details id="check"><summary>For directors: check the app’s count</summary>
 <p>Listen back to the last run, count it yourself, and add your count beside the app’s.</p>
@@ -122,7 +127,10 @@ const RANGES = {
   two: { name: '2 octaves', steps: octaves(2), exact: true },     // exact: notes must also be in the right octave
   three: { name: '3 octaves', steps: octaves(3), exact: true }
 };
-// The ladder: correct notes per minute, mistakes allowed in a 15-second test. Step 1 can be passed on a half octave.
+// Chromatic scales cover the same ranges by half step, and get 30 seconds because they have more notes.
+for (const k of Object.keys(RANGES)) { const top = Math.max(...RANGES[k].steps); RANGES['c' + k] = { ...RANGES[k], steps: upDown([...Array(top + 1).keys()]), chromatic: true }; }
+const testSecs = kind => RANGES[kind].chromatic ? 30 : 15;
+// The ladder: correct notes per minute, mistakes allowed in a test. Step 1 can be passed on a half octave.
 const LADDER = [
   { goal: 80, allow: 0, feel: 'quarters at 80' }, { goal: 100, allow: 0, feel: 'quarters at 100' },
   { goal: 160, allow: 2, feel: 'eighths at 80' }, { goal: 200, allow: 2, feel: 'eighths at 100' },
@@ -262,9 +270,9 @@ function track(heard, kind, root, base) {
 
 // Which step a run reaches. A repeated miss on the same note (up or down) is never a pass.
 function judge(r, kind, secs) {
-  const cpm = r.correct * 60 / secs, allow = s => Math.floor(s.allow * secs / 15), miss = {};
+  const cpm = r.correct * 60 / secs, allow = s => Math.floor(s.allow * secs / testSecs(kind)), miss = {};
   for (const e of r.events) if (['wrong', 'octave', 'skip'].includes(e.how)) { const s = RANGES[kind].steps[e.pos]; miss[s] = (miss[s] || 0) + 1; }
-  const twice = Object.keys(miss).filter(s => miss[s] > 1).map(Number), top = kind === 'half' ? 1 : LADDER.length;
+  const twice = Object.keys(miss).filter(s => miss[s] > 1).map(Number), top = /half$/.test(kind) ? 1 : LADDER.length;
   let step = 0, speed = 0;
   LADDER.slice(0, top).forEach((s, i) => { if (cpm >= s.goal) { speed = i + 1; if (r.mistakes <= allow(s) && !twice.length) step = i + 1; } });
   return { step, speed, twice, top, cpm };
@@ -278,7 +286,6 @@ const $ = id => document.getElementById(id);
 const KIT = [['Flute',0,200],['Oboe',0,200],['Bassoon',0,50],['Clarinet',2,100],['Bass clarinet',2,55],['Alto saxophone',9,100],['Tenor saxophone',2,75],['Baritone saxophone',9,55],['Trumpet',2,100],['Horn in F',7,75,50],['Trombone',0,75,50],['Euphonium (bass clef)',0,75,50],['Tuba',0,38,28],['Mallets',0,100],['Euphonium (treble clef)',2,75,50],['String bass',0,38]];
 // Concert keys in teaching order: [name, bottom note, sharps (+) or flats (-)]
 const KEYS = [['B♭',10,-2],['E♭',3,-3],['A♭',8,-4],['D♭',1,-5],['G',7,1],['C',0,0],['F',5,-1],['G♭',6,-6],['B',11,5],['E',4,4],['A',9,3],['D',2,2]];
-const TEST_SECS = 15;
 // ---- Saving scores. RECEIVER is the web app address of the "Scale score receiver" script. ----
 const RECEIVER = 'https://script.google.com/macros/s/AKfycbzP1FjpkOiHqaxbFHQ-gGjMQrHUI818OWm3rlWVRRO247_cNMFHg-CDdLxDyYS32FeHiQ/exec';
 // The learning suite opens this page with a private code after the # sign. It is kept for this tab only, then removed from the address.
@@ -304,7 +311,7 @@ function saved(run) {
 async function report(run) {
   if (!me) return saved(run);
   run.state = 'saving'; waiting.add(run); saved(run);
-  const body = JSON.stringify({ code: me.c, run: run.id, mode: run.mode === 'test' ? 'Test' : 'Practice', instrument: run.name, key: run.key[0], range: RANGES[run.kind].name, seconds: run.secs, correct: run.correct, mistakes: run.mistakes, step: run.mode === 'test' ? run.step : 0, missed: run.missed });
+  const body = JSON.stringify({ code: me.c, run: run.id, mode: run.mode === 'test' ? 'Test' : 'Practice', instrument: run.name, key: run.key[0], scale: RANGES[run.kind].chromatic ? 'Chromatic' : 'Major', range: RANGES[run.kind].name, seconds: run.secs, correct: run.correct, mistakes: run.mistakes, step: run.mode === 'test' ? run.step : 0, missed: run.missed });
   run.state = 'no';
   for (let i = 0; i < 4; i++) {
     if (i) await wait(2000 * i + Math.random() * 3000);
@@ -332,37 +339,58 @@ function spelling(key, up) {
 const mine = KIT.map((k, i) => i).filter(i => me && Array.isArray(me.i) && me.i.includes(KIT[i][0])), shown = mine.length ? mine : KIT.map((k, i) => i);
 $('ins').innerHTML = shown.map(i => `<option value="${i}">${KIT[i][0]}</option>`).join(''); $('ins').value = mine.length ? String(mine[0]) : '8';
 $('link').textContent = me ? 'Your scores save for your director.' : 'Scores are not being saved. To save them, open scale playing from the learning suite.';
-$('ranges').innerHTML = Object.keys(RANGES).map((k, i) => `<label><input type="radio" name="kind" value="${k}"${i ? '' : ' checked'}><span>${RANGES[k].name}</span></label>`).join('');
+$('ranges').innerHTML = Object.keys(RANGES).filter(k => !RANGES[k].chromatic).map((k, i) => `<label><input type="radio" name="kind" value="${k}"${i ? '' : ' checked'}><span>${RANGES[k].name}</span></label>`).join('');
+const kindNow = () => pick('type') + pick('kind');
+const kindOf = (range, chromatic) => Object.keys(RANGES).find(x => RANGES[x].name === range && !!RANGES[x].chromatic === !!chromatic);
 const pick = n => document.querySelector(`input[name=${n}]:checked`).value, kit = () => KIT[$('ins').value], key = () => KEYS[$('key').value || 0];
 let mode = 'practice', busy = null, last = null, url = null; const log = [], passed = {};
 // Steps passed on earlier days
-for (const [name, k, range, step] of me && Array.isArray(me.p) ? me.p : []) { const kind = Object.keys(RANGES).find(x => RANGES[x].name === range); if (kind) (passed[name + '|' + k] = passed[name + '|' + k] || {})[kind] = +step; }
+for (const [name, k, range, step, type] of me && Array.isArray(me.p) ? me.p : []) { const kind = kindOf(range, type === 'Chromatic'); if (kind) (passed[name + '|' + k] = passed[name + '|' + k] || {})[kind] = +step; }
 const slot = (o = {}) => (o.name || kit()[0]) + '|' + (o.key || key())[0];
 
 function keys() {
-  const now = $('key').value || '0', up = kit()[1], opt = (k, i) => `<option value="${i}">${spelling(k, up)(k[1])} Major${up ? ` (Concert ${k[0]})` : ''}</option>`;
+  const now = $('key').value || '0', up = kit()[1], opt = (k, i) => `<option value="${i}">${spelling(k, up)(k[1])} ${pick('type') ? 'Chromatic' : 'Major'}${up ? ` (Concert ${k[0]})` : ''}</option>`;
   $('key').innerHTML = `<optgroup label="First 7 scales">${KEYS.slice(0, 7).map(opt).join('')}</optgroup><optgroup label="Remaining 5">${KEYS.slice(7).map((k, i) => opt(k, i + 7)).join('')}</optgroup>`; $('key').value = now;
 }
+// Names the note at one place in the scale. Chromatic scales use sharps going up and flats coming down.
+function namer(kind, key, up) {
+  const { steps, chromatic } = RANGES[kind], N = spelling(key, up), peak = (steps.length - 1) / 2;
+  const half = (pc, down) => pc === key[1] ? N(pc) : (down ? FLATS : SHARPS)[(pc + up) % 12];
+  return { at: pos => { const pc = (key[1] + steps[pos]) % 12; return chromatic ? half(pc, pos > peak) : N(pc); }, heard: (pc, pos) => chromatic ? half(pc, pos > peak) : N(pc),
+    step: s => { const pc = (key[1] + s) % 12, a = half(pc), b = half(pc, true); return !chromatic ? N(pc) : a === b ? a : a + '/' + b; } };
+}
 function hill() {
-  const kind = pick('kind'), all = RANGES[kind].steps, long = !!RANGES[kind].exact, s = long ? all.slice(0, (all.length + 1) / 2) : all, top = Math.max(...s), N = spelling(key(), kit()[1]);
-  $('hill').className = long ? 'long' : ''; $('hill').style.height = long ? '230px' : '';
-  $('hill').innerHTML = s.map(v => `<div style="padding-top:${(1 - v / top) * (innerWidth < 600 ? 90 : 120)}px"><b>${N((key()[1] + v) % 12)}</b>${kind === 'half' ? `<em>${OCT.indexOf(v) + 1}</em>` : ''}</div>`).join('');
-  $('hillnote').textContent = long ? `Go up ${RANGES[kind].name}, then straight back down. ${all.length} notes in all.` : '';
+  const kind = kindNow(), all = RANGES[kind].steps, long = all.length > 15, s = long ? all.slice(0, (all.length + 1) / 2) : all, top = Math.max(...s), N = namer(kind, key(), kit()[1]);
+  $('hill').className = (long ? 'long' : '') + (s.length > 25 ? ' tiny' : ''); $('hill').style.height = long ? '230px' : '';
+  $('hill').innerHTML = s.map((v, i) => `<div style="padding-top:${(1 - v / top) * (innerWidth < 600 ? 90 : 120)}px"><b>${N.at(i)}</b>${kind === 'half' ? `<em>${OCT.indexOf(v) + 1}</em>` : ''}</div>`).join('');
+  $('hillnote').textContent = long ? `Go up ${RANGES[kind].name}, then straight back down${RANGES[kind].chromatic ? ', every half step' : ''}. ${all.length} notes in all.` : '';
 }
 function ladder() {
-  const got = passed[slot()] || {}, order = Object.keys(RANGES), at = order.indexOf(pick('kind'));
+  const got = passed[slot()] || {}, order = Object.keys(RANGES).filter(k => !!RANGES[k].chromatic === !!pick('type')), at = order.indexOf(kindNow());
   const best = Math.max(0, ...order.slice(at).map(k => got[k] || 0)), top = pick('kind') === 'half' ? 1 : 7;
   $('ladder').hidden = mode !== 'test';
   $('ladder').innerHTML = LADDER.map((s, i) => { const c = i < best ? 'done' : i >= top ? 'off' : i === best ? 'next' : ''; return `<li class="${c}"><em>Step ${i + 1}${c === 'done' ? ' ✓' : ''}</em><b>${s.goal}</b>${s.feel}</li>`; }).join('');
 }
-const READY = { practice: 'Play as many correct notes as you can. Start over with scale degree 1 each time.', test: 'Play as many correct notes as you can in 15 seconds.' };
-function draw() {
-  keys(); hill(); ladder();
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
-  $('f2').hidden = mode === 'test'; if (!busy) $('say').textContent = READY[mode];
-  $('about').textContent = mode === 'practice' ? 'Play any scale and see every note the app heard.' : pick('kind') === 'half' ? 'Half octave is Step 1: 80 correct notes per minute with no mistakes. You can try as many times as you like.' : 'One test checks off every step you reach. Steps 1 and 2 allow no mistakes. Steps 3 to 7 allow 2, but not on the same note. Try as many times as you like.';
+const ready = () => mode === 'test' ? `Play as many correct notes as you can in ${testSecs(kindNow())} seconds.` : 'Play as many correct notes as you can. Start over on the bottom note each time.';
+// Tests from the director. Each one needs the major scale and the chromatic scale, in the same key and range.
+const jobs = (me && Array.isArray(me.a) ? me.a : []).map(([k, range, step, due, major, chromatic]) => ({ k, range, step, due, done: { '': !!major, c: !!chromatic } }));
+function assigned() {
+  $('assigned').hidden = !jobs.length; if (!jobs.length) return;
+  $('assigned').innerHTML = `<h3>Assigned by your director</h3>` + jobs.map((j, i) => { const k = KEYS.find(x => x[0] === j.k), up = kit()[1], n = spelling(k, up)(k[1]);
+    return `<div class="job"><p><b>${n}${up ? ` (Concert ${j.k})` : ''}, ${j.range.toLowerCase()}</b>: pass Step ${j.step} (${LADDER[j.step - 1].goal} per minute) on both scales.${j.due ? ` Due ${j.due}.` : ''}</p>${['', 'c'].map(t => `<button type="button" data-job="${i}" data-type="${t}" class="${j.done[t] ? 'did' : 'secondary'}"${busy ? ' disabled' : ''}>${n} ${t ? 'Chromatic' : 'Major'}${j.done[t] ? ' ✓' : ''}</button>`).join('')}${j.done[''] && j.done.c ? '<span class="good">Finished</span>' : ''}</div>`; }).join('');
 }
-const lock = on => { for (const i of ['ins', 'key', 'f1', 'f2']) $(i).disabled = on; document.querySelectorAll('[data-mode]').forEach(b => { b.disabled = on; }); $('go').textContent = on ? 'Stop' : 'Start'; };
+const choose = (name, value) => { document.querySelector(`input[name=${name}][value="${value}"]`).checked = true; };
+$('assigned').onclick = e => {
+  const b = e.target.closest('[data-job]'); if (!b || busy) return; const j = jobs[b.dataset.job];
+  mode = 'test'; choose('type', b.dataset.type); choose('kind', kindOf(j.range)); $('key').value = String(KEYS.findIndex(x => x[0] === j.k)); change(); $('deck').scrollIntoView({ block: 'center' });
+};
+function draw() {
+  keys(); hill(); ladder(); assigned();
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  $('f2').hidden = mode === 'test'; if (!busy) $('say').textContent = ready();
+  $('about').textContent = mode === 'practice' ? 'Play any scale and see every note the app heard.' : pick('kind') === 'half' ? 'A half octave is Step 1: 80 correct notes per minute with no mistakes. You can try as many times as you like.' : 'One test checks off every step you reach. Steps 1 and 2 allow no mistakes. Steps 3 to 7 allow 2, but not on the same note. Try as many times as you like.';
+}
+const lock = on => { for (const i of ['ins', 'key', 'f1', 'f2', 'f3']) $(i).disabled = on; document.querySelectorAll('[data-mode], [data-job]').forEach(b => { b.disabled = on; }); $('go').textContent = on ? 'Stop' : 'Start'; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function wav(x, rate) {
   const b = new DataView(new ArrayBuffer(44 + x.length * 2)), t = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
@@ -372,7 +400,7 @@ function wav(x, rate) {
   return new Blob([b], { type: 'audio/wav' });
 }
 async function start() {
-  const run = busy = {}, kind = pick('kind'), secs = mode === 'test' ? TEST_SECS : +pick('secs'), [name, up, base, deep] = kit(), low = RANGES[kind].exact && deep || base, scale = key(), as = mode; let stream, ctx;
+  const run = busy = {}, kind = kindNow(), secs = mode === 'test' ? testSecs(kind) : +pick('secs'), [name, up, base, deep] = kit(), low = RANGES[kind].exact && deep || base, scale = key(), as = mode; let stream, ctx;
   lock(true); $('result').hidden = true; $('form').hidden = true; last = null; if (url) { $('play').removeAttribute('src'); URL.revokeObjectURL(url); url = null; }
   try {
     $('say').textContent = 'Chrome may ask to use the microphone. Choose Allow.';
@@ -405,38 +433,42 @@ async function start() {
   }
 }
 function show(r, o) {
-  const j = judge(r, o.kind, o.secs), N = spelling(o.key, o.up), at = s => N((o.key[1] + s) % 12), m = 60 / o.secs, n = r.mistakes, plural = (c, w) => `${c} ${w}${c === 1 ? '' : 's'}`;
-  const miss = {}; for (const e of r.events) if (['wrong', 'octave', 'skip'].includes(e.how)) { const s = N(e.want); miss[s] = (miss[s] || 0) + 1; }
+  const j = judge(r, o.kind, o.secs), N = namer(o.kind, o.key, o.up), chromatic = !!RANGES[o.kind].chromatic, m = 60 / o.secs, n = r.mistakes, plural = (c, w) => `${c} ${w}${c === 1 ? '' : 's'}`;
+  const miss = {}; for (const e of r.events) if (['wrong', 'octave', 'skip'].includes(e.how)) { const s = N.step(RANGES[o.kind].steps[e.pos]).split('/')[0]; miss[s] = (miss[s] || 0) + 1; }
   last = { ...o, correct: r.correct, mistakes: n, step: j.step, missed: Object.entries(miss).map(([s, c]) => s + (c > 1 ? ' x' + c : '')).join(', '), id: 'run-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) };
   $('cpm').textContent = r.correct * m; $('mpm').textContent = n * m;
   $('cl').textContent = `correct per minute (${r.correct} in ${o.secs} seconds)`; $('ml').textContent = `mistakes per minute (${n} in ${o.secs} seconds)`;
-  const fix = j.twice.map(at).filter((x, i, a) => a.indexOf(x) === i).join(' and '), test = o.mode === 'test', goal = LADDER[j.step];
+  const fix = j.twice.map(N.step).filter((x, i, a) => a.indexOf(x) === i).join(' and '), test = o.mode === 'test', goal = LADDER[j.step];
   const why = j.speed > j.step ? `You have the speed for Step ${j.speed}. ` + (fix ? `Fix the ${fix}, which you missed more than once.` : `It allows ${LADDER[j.speed - 1].allow || 'no'} mistakes, and you made ${n}.`)
-    : j.step < j.top ? `Step ${j.step + 1} is ${goal.goal} correct per minute (${goal.feel}). You played ${r.correct * m}.` : o.kind === 'half' ? 'Next, try 1 octave.' : 'That is the top of the ladder.';
+    : j.step < j.top ? `Step ${j.step + 1} is ${goal.goal} correct per minute (${goal.feel}). You played ${r.correct * m}.` : /half$/.test(o.kind) ? 'Next, try 1 octave.' : 'That is the top of the ladder.';
   if (test) {
     if (j.step) { const p = passed[slot(o)] = passed[slot(o)] || {}; p[o.kind] = Math.max(p[o.kind] || 0, j.step); }
-    $('verdict').textContent = j.step ? `You passed Step ${j.step}` : 'Not yet'; $('tip').textContent = why; ladder();
+    const type = chromatic ? 'c' : '', job = jobs.filter(x => x.k === o.key[0] && x.range === RANGES[o.kind].name && j.step >= x.step && !x.done[type]); job.forEach(x => { x.done[type] = true; });
+    const short = !job.length && jobs.find(x => x.k === o.key[0] && x.range === RANGES[o.kind].name && !x.done[type]);
+    const left = job.find(x => !x.done[type ? '' : 'c']);
+    $('verdict').textContent = j.step ? `You passed Step ${j.step}` : 'Not yet'; ladder(); assigned();
+    $('tip').textContent = left ? `That finishes the ${type ? 'chromatic' : 'major'} scale for your assigned test. Next, play the ${type ? 'major' : 'chromatic'} scale.` : job.length ? 'You finished your assigned test.' : short ? `Your assigned test needs Step ${short.step}. ${why}` : why;
   } else {
     $('verdict').textContent = n ? plural(n, 'mistake') : 'No mistakes';
     $('tip').textContent = (fix ? `Work on the ${fix}, which you missed more than once. ` : '') + (j.step ? `In a test, playing like this passes Step ${j.step}.` : '');
   }
-  $('verdict').className = 'verdict' + ((test ? j.step : !n) ? ' good' : '');
+  $('verdict').className = 'verdict' + ((test ? j.step : !n) ? ' good' : test ? ' bad' : '');
   $('note').textContent = `The notes are in order, one scale per line, written for ${o.name.toLowerCase().replace(' in f', ' in F')}.`;
   let h = '', open = false; const x = (a, b, c = '') => `<span class="x ${c}">${a}<small>${b}</small></span>`;
   for (const e of r.events) {
     if (e.how === 'repeat') continue;
     if (e.how === 'share') { h += (open ? '</div>' : '') + '<div class="run">'; open = true; continue; }
     if (!open || (e.pos === 0 && e.want !== null)) { h += (open ? '</div>' : '') + '<div class="run">'; open = true; }
-    h += e.how === 'right' ? `<span>${N(e.want)}</span>` : e.how === 'wrong' ? x(N(e.want), 'heard ' + N(e.heard)) : e.how === 'octave' ? x(N(e.want), 'wrong octave') : e.how === 'skip' ? x(N(e.want), 'skipped', 'skip') : e.how === 'extra' ? x(N(e.heard), 'extra') : x('↺', 'started over');
+    h += e.how === 'right' ? `<span>${N.at(e.pos)}</span>` : e.how === 'wrong' ? x(N.at(e.pos), 'heard ' + N.heard(e.heard, e.pos)) : e.how === 'octave' ? x(N.at(e.pos), 'wrong octave') : e.how === 'skip' ? x(N.at(e.pos), 'skipped', 'skip') : e.how === 'extra' ? x(N.heard(e.heard, e.pos), 'extra') : x('↺', 'started over');
   }
   $('runs').innerHTML = h + (open ? '</div>' : ''); $('notes').open = !test;
-  last.row = [test ? 'Test' : 'Practice', o.name, o.key[0], RANGES[o.kind].name, o.secs, r.correct, n, r.correct * m, test ? j.step || 'Not yet' : '', '', '', '']; log.push(last.row); report(last);
+  last.row = [test ? 'Test' : 'Practice', o.name, o.key[0] + (chromatic ? ' chromatic' : ' major'), RANGES[o.kind].name, o.secs, r.correct, n, r.correct * m, test ? j.step || 'Not yet' : '', '', '', '']; log.push(last.row); report(last);
   $('form').reset(); $('form').hidden = false; $('result').hidden = $('logbox').hidden = false;
 }
 const table = () => { $('log').innerHTML = log.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join(''); };
 $('go').onclick = () => { if (busy) { busy = null; $('say').textContent = 'Stopped. Press Start when you’re ready.'; lock(false); } else start(); };
 const change = () => { $('result').hidden = true; last = null; $('form').hidden = true; draw(); };
-$('ins').onchange = $('key').onchange = change; document.querySelectorAll('input[name=kind]').forEach(i => i.onchange = change); addEventListener('resize', hill);
+$('ins').onchange = $('key').onchange = change; document.querySelectorAll('input[name=kind], input[name=type]').forEach(i => i.onchange = change); addEventListener('resize', hill);
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; change(); });
 $('form').onsubmit = e => { e.preventDefault(); if (!last) return; const r = log[log.length - 1]; r[10] = +$('hc').value; r[11] = +$('hm').value; table(); e.target.hidden = true; };
 $('resend').onclick = () => { if (last && last.state === 'no') { $('resend').hidden = true; report(last); } };
