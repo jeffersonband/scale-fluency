@@ -127,9 +127,9 @@ const RANGES = {
   two: { name: '2 octaves', steps: octaves(2), exact: true },     // exact: notes must also be in the right octave
   three: { name: '3 octaves', steps: octaves(3), exact: true }
 };
-// Chromatic scales cover the same ranges by half step, and get 30 seconds because they have more notes.
+// Chromatic scales cover the same ranges by half step. The 2 and 3 octave ones have the most notes, so those tests last 30 seconds.
 for (const k of Object.keys(RANGES)) { const top = Math.max(...RANGES[k].steps); RANGES['c' + k] = { ...RANGES[k], steps: upDown([...Array(top + 1).keys()]), chromatic: true }; }
-const testSecs = kind => RANGES[kind].chromatic ? 30 : 15;
+const testSecs = kind => RANGES[kind].chromatic && RANGES[kind].exact ? 30 : 15;
 // The ladder: correct notes per minute, mistakes allowed in a test. Step 1 can be passed on a half octave.
 const LADDER = [
   { goal: 80, allow: 0, feel: 'quarters at 80' }, { goal: 100, allow: 0, feel: 'quarters at 100' },
