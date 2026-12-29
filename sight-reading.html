@@ -38,7 +38,7 @@ button:disabled{opacity:.45;cursor:default}
 #deck.done #count,#deck.done #meter,#deck.done #stop{visibility:hidden}
 .legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin-top:10px;max-width:none}.legend b{font-size:15px}
 .verdict{font-size:28px;margin:0 0 4px}
-#scores{display:flex;flex-wrap:wrap;gap:12px 48px;margin:14px 0}#scores strong{display:block;font-size:46px;line-height:1.05}#scores span{display:block}
+#scores{display:flex;flex-wrap:wrap;gap:12px 48px;margin:14px 0}#scores strong{display:block;font-size:46px;line-height:1.05}#scores span{display:block}#scores span:nth-of-type(2){font-weight:600;font-size:18px}
 .sub{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 audio{display:block;width:min(100%,520px);margin:6px 0}
 .small{display:none}
@@ -75,6 +75,7 @@ audio{display:block;width:min(100%,520px);margin:6px 0}
 </section>
 <section class="card" id="result" hidden>
   <p class="verdict" id="verdict"></p><p id="tip"></p>
+  <p class="muted" id="rule">The standard is a 3 or higher in both notes and rhythm. A 4 is 95% or higher, a 3 is 90%, and a 2 is 80%.</p>
   <div id="scores"><div><span class="lab">Notes</span><strong id="np"></strong><span id="nq"></span><span id="nd" class="muted"></span></div><div><span class="lab">Rhythm</span><strong id="rp"></strong><span id="rq"></span><span id="rd" class="muted"></span></div></div>
   <p id="saved" role="status"></p><button id="resend" class="secondary" type="button" hidden>Try saving again</button>
   <div class="row"><button id="again" type="button" class="big">New line</button><button id="change" type="button" class="secondary">Change level</button></div>
@@ -357,8 +358,8 @@ function match(want, got, beat) {
   while (i || j) { const b = B[i][j]; if (b === 1) { pair[i - 1] = j - 1; i--; j--; } else if (b === 2) i--; else j--; }
   return pair;
 }
-// The Scale Handbook's accuracy scale: 9 correct for every mistake is 90%, 5 is 83%, 2 is 67%.
-const points = (right, wrong) => right >= 9 * wrong ? 4 : right >= 5 * wrong ? 3 : right >= 2 * wrong ? 2 : 1;
+// The sight-reading rubric: 4 is 95% or higher (19 right for every mistake), 3 is 90% (9), 2 is 80% (4). Notes and rhythm are scored apart and never added.
+const points = (right, wrong) => right >= 19 * wrong ? 4 : right >= 9 * wrong ? 3 : right >= 4 * wrong ? 2 : 1;
 const percent = (right, wrong) => Math.floor(100 * right / Math.max(1, right + wrong));
 
 // Scores one take. zero = where beat 1 of the line falls in the recording, in seconds, after the delays the browser reports.
@@ -652,13 +653,13 @@ function stop() { if (busy) close(busy); $('deck').classList.remove('done'); sho
 /* ---------------------------- results ---------------------------------- */
 const many = (n, w, p) => `${n} ${n === 1 ? w : p || w + 's'}`;
 function results(r) {
-  show('result'); $('scores').hidden = $('report').hidden = $('back').hidden = !r.heard; $('saved').textContent = ''; $('resend').hidden = true;
+  show('result'); $('scores').hidden = $('rule').hidden = $('report').hidden = $('back').hidden = !r.heard; $('saved').textContent = ''; $('resend').hidden = true;
   if (!r.heard) { $('verdict').textContent = r.loud < 0.0015 ? 'I couldn’t hear anything' : 'I couldn’t hear enough notes to score'; $('tip').textContent = r.loud < 0.0015 ? 'Check that the right microphone is chosen, then try a new line.' : 'Move closer to the microphone or find a quieter spot, then try a new line.'; $('result').scrollIntoView({ block: 'nearest' }); return; }
-  const n = r.notes, t = r.rhythm, all = n.pts + t.pts;
+  const n = r.notes, t = r.rhythm, met = n.pts >= 3 && t.pts >= 3;
   $('music').innerHTML = drawLine(line, r); $('legend').hidden = false;
-  $('verdict').textContent = `${all} of 8 points`;
-  $('tip').textContent = r.octave ? `You played the whole line an octave too ${r.octave < 0 ? 'low' : 'high'}, so the notes count as wrong. Check where your first note sits on the staff.` : all === 8 ? 'Notes and rhythm were both at least 90% right.' : n.pct < t.pct ? 'Notes are what to work on. Before you play, check the key signature and spot the skips.' : n.pct > t.pct ? 'Rhythm is what to work on. During your study time, count the hardest measure out loud.' : 'Notes and rhythm came out even. Look at the marks to see what to fix.';
-  const part = (id, p, words) => { $(id + 'p').textContent = p.pct + '%'; $(id + 'q').textContent = `${p.pts} of 4 points`; $(id + 'd').textContent = words.filter(Boolean).join(', ') || 'No mistakes'; };
+  $('verdict').textContent = met ? 'You met the standard' : 'Not yet';
+  $('tip').textContent = r.octave ? `You played the whole line an octave too ${r.octave < 0 ? 'low' : 'high'}, so the notes count as wrong. Check where your first note sits on the staff.` : n.pts === 4 && t.pts === 4 ? 'Notes and rhythm were both at least 95% right.' : n.pct < t.pct ? 'Notes are what to work on. Before you play, check the key signature and spot the skips.' : n.pct > t.pct ? 'Rhythm is what to work on. During your study time, count the hardest measure out loud.' : 'Notes and rhythm came out even. Look at the marks to see what to fix.';
+  const part = (id, p, words) => { $(id + 'p').textContent = p.pct + '%'; $(id + 'q').textContent = `Score: ${p.pts}`; $(id + 'd').textContent = words.filter(Boolean).join(', ') || 'No mistakes'; };
   part('n', n, [n.wrong && many(n.wrong, 'wrong note'), n.missed && many(n.missed, 'missed note'), n.extra && many(n.extra, 'extra note')]);
   part('r', t, [t.early && `${t.early} early`, t.late && `${t.late} late`, t.length && many(t.length, 'wrong length'), t.missed && `${t.missed} missed`, t.extra && `${t.extra} extra`]);
   const a = r.art, lines = [], rate = ([x, y], w) => y ? `${x} of ${y} ${w}` : '';
