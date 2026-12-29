@@ -134,60 +134,90 @@ const WEIGHT = [{ Q: 5, H: 3, W: 0.8 }, { Q: 5, H: 2, W: 0.4, EE: 3.4, DH: 1.2 }
 const len = f => FIG[f].reduce((a, e) => a + e[0], 0), isRest = f => f === 'QR' || f === 'HR';
 const fits = (f, pos, sig) => pos + len(f) <= BARS[sig] && (!WHERE[f] || (WHERE[f][sig] || []).includes(pos));
 const pickBy = (list, weight, R) => { let r = R() * list.reduce((a, x) => a + weight(x), 0); for (const x of list) if ((r -= weight(x)) <= 0) return x; return list[list.length - 1]; };
+// The second phrase brings back the first phrase's opening rhythm, and measure 2 sometimes echoes measure 1. copy[b] = the measure it repeats.
 function writeRhythm(level, sig, R) {
-  const w = WEIGHT[level - 1], count = sig === '2/4' ? 12 : 8, end = { '4/4': [['W'], ['Q', 'Q', 'H'], ['H', 'H']], '3/4': level > 1 ? [['DH']] : [['H', 'Q']], '2/4': [['H']] }[sig], bars = [];
+  const w = WEIGHT[level - 1], count = sig === '2/4' ? 12 : 8, end = { '4/4': [['W'], ['Q', 'Q', 'H'], ['H', 'H']], '3/4': level > 1 ? [['DH']] : [['H', 'Q']], '2/4': [['H']] }[sig], bars = [], copy = {};
+  const echo = R() < 0.45, back = R() < 0.85;
   for (let b = 0; b < count; b++) {
     if (b === count - 1) { bars.push(end[Math.floor(R() * end.length)]); break; }
-    if (b >= 4 && b < count - 2 && b % 4 < 2 && R() < 0.4) { bars.push(bars[b - 4].slice()); continue; }      // a second phrase often starts like the first
-    const bar = []; let pos = 0;
+    const from = b === 1 && echo ? 0 : back && (b === 4 || b === 5) ? b - 4 : b === 9 && echo ? 8 : -1;
+    if (from >= 0) { bars.push(bars[from].slice()); copy[b] = from; continue; }
+    const bar = [], rest = b % 4 === 3; let pos = 0;                // rest: the last measure of a phrase, which comes to rest on a longer note
     while (pos < BARS[sig]) {
-      const phraseEnd = b % 4 === 3;
-      const f = pickBy(Object.keys(w).filter(x => fits(x, pos, sig) && !(isRest(x) && (pos === 0 || isRest(bar[bar.length - 1])))), x => w[x] * (phraseEnd ? (len(x) >= 24 ? 3 : x === 'S4' || x === 'EE' ? 0.3 : 1) : 1), R);
+      const f = pickBy(Object.keys(w).filter(x => fits(x, pos, sig) && !(isRest(x) && (pos === 0 || isRest(bar[bar.length - 1])))), x => w[x] * (rest ? (len(x) >= 24 && !isRest(x) ? 4 : x === 'S4' || x === 'EE' ? 0.3 : 1) : 1), R);
       bar.push(f); pos += len(f);
     }
     bars.push(bar);
   }
-  return bars;
+  bars.copy = copy; return bars;
 }
 function rhythmOk(bars, level, sig) {
-  const all = bars.flat(), n = f => all.filter(x => x === f).length, notes = all.reduce((a, f) => a + (isRest(f) ? 0 : FIG[f].length), 0), text = bars.map(b => b.join());
-  if (text.some((t, i) => i > 1 && t === text[i - 1] && t === text[i - 2]) || n('W') > 2 || new Set(text).size < (level === 1 && sig === '2/4' ? 2 : 4)) return false;
-  if (bars.some((b, i) => i % 4 === 3 && FIG[b[b.length - 1]][0][0] < 12)) return false;      // every phrase comes to rest
+  const all = bars.flat(), n = f => all.filter(x => x === f).length, notes = all.reduce((a, f) => a + (isRest(f) ? 0 : FIG[f].length), 0), text = bars.map(b => b.join()), kinds = new Set(text).size;
+  if (text.some((t, i) => i > 1 && t === text[i - 1] && t === text[i - 2]) || n('W') > 2 || kinds < (level === 1 && sig === '2/4' ? 2 : 3) || kinds > (bars.length === 12 ? 7 : 6)) return false;
+  // Every phrase comes to rest: its last measure ends with a half note or longer, or a note and then a rest.
+  if (bars.some((b, i) => { if (i % 4 !== 3) return false; const z = b[b.length - 1], y = b[b.length - 2]; return !(isRest(z) ? y && len(y) >= 12 && FIG[y].length === 1 : len(z) >= 24 && FIG[z].length === 1) && !(level === 1 && sig === '3/4'); })) return false;
   if (level === 1) return notes >= 16 && n('H') >= 3 && n('Q') >= 6;
-  if (level === 2) return notes >= 18 && notes <= 38 && n('EE') >= 3 && n('EE') <= 8 && (sig === '2/4' || n('DH') >= 1);
+  if (level === 2) return notes >= 18 && notes <= 38 && n('EE') >= 3 && n('EE') <= 9 && (sig === '2/4' || n('DH') >= 1);
   const rests = n('QR') + n('HR');
-  return notes >= 22 && notes <= 42 && n('DQE') >= 1 && n('DQE') <= 4 && n('S4') >= 1 && n('S4') <= 3 && n('EE') >= 1 && rests >= 1 && rests <= 3;
+  return notes >= 22 && notes <= 42 && n('DQE') >= 1 && n('DQE') <= 5 && n('S4') >= 1 && n('S4') <= 4 && n('EE') >= 1 && rests >= 1 && rests <= 4;
 }
 
 /* ---------------------------- melody ---------------------------------- */
+// Tries many tunes for one rhythm and keeps the one with the best shape.
 function writeMelody(slots, inst, level, key, R) {
-  const fifth = FIFTHS[key], [lo, hi] = inst[3][level - 1].split(' ').map(midiName), tonic = LET.indexOf(key[0]), P = [];
-  for (let d = 7; d < 56; d++) { const m = midiOf(d, accIn(d % 7, fifth)); if (m >= lo && m <= hi) P.push(d); }
-  const deg = d => ((d - tonic) % 7 + 7) % 7 + 1, N = slots.length, few = level < 3 || inst[6] === 'few';
-  // Skips land only after a note of a quarter or longer, never inside a quick figure.
-  const spots = slots.map((s, i) => i).filter(i => i > 0 && i < N - 1 && slots[i - 1].dur >= 12 && !slots[i].inside);
-  const want = level === 1 ? 0 : few ? 1 + Math.floor(R() * 2) : 2 + Math.floor(R() * 3), skips = {};
-  for (let k = 0; k < want && spots.length; k++) { const i = spots.splice(Math.floor(R() * spots.length), 1)[0]; if (skips[i - 1] || skips[i + 1]) { k--; continue; } skips[i] = !few && R() < 0.4 ? 3 : 2; }
-  if (Object.keys(skips).length < want) return null;
-  const starts = P.filter(d => [1, 3, 5].includes(deg(d))), out = [starts[Math.floor(R() * starts.length)]]; let dir = R() < 0.5 ? 1 : -1, same = 0;
-  for (let i = 1; i < N; i++) {
-    const at = out[i - 1], has = d => P.includes(d); let next;
-    if (skips[i]) {
-      const o = [1, -1].map(s => at + s * skips[i]).filter(d => has(d) && !(skips[i] === 3 && [4, 7].includes(deg(d)) && [4, 7].includes(deg(at))));
-      if (!o.length) return null;
-      next = o[Math.floor(R() * o.length)]; dir = next > at ? -1 : 1; same = 0;          // turn back after a skip
-    } else if (!slots[i].quick && !skips[i - 1] && same < 1 && i < N - 1 && R() < 0.13) { next = at; same++; }
-    else { if (!skips[i - 1] && R() < (slots[i].inside ? 0.12 : 0.3)) dir = -dir; if (!has(at + dir)) dir = -dir; next = at + dir; same = 0; }
-    if (!has(next)) return null;
-    out.push(next);
+  const fifth = FIFTHS[key], [lo, hi] = inst[3][level - 1].split(' ').map(midiName), tonic = LET.indexOf(key[0]), P = new Set();
+  for (let d = 7; d < 56; d++) { const m = midiOf(d, accIn(d % 7, fifth)); if (m >= lo && m <= hi) P.add(d); }
+  const deg = d => ((d - tonic) % 7 + 7) % 7 + 1, N = slots.length, few = level < 3 || inst[6] === 'few', all = [...P], starts = all.filter(d => [1, 3, 5].includes(deg(d)));
+  let best = null, found = 0;
+  for (let k = 0; k < 1500 && found < 90; k++) {
+    const t = tryMelody(slots, P, deg, starts, level, few, R); if (!t) continue; found++;
+    const v = shape(t, slots, deg, all) + R() * 0.6; if (!best || v > best.v) best = { v, t };
   }
-  const last = out[N - 1];
-  if (deg(last) !== 1 || Math.abs(last - out[N - 2]) !== 1) return null;                    // ends on the key note, by step
-  if (slots.some((s, i) => s.phraseEnd && i < N - 1 && ![2, 3, 5, 7].includes(deg(out[i])))) return null;
-  for (let i = 4; i < N; i++) if (out[i] === out[i - 2] && out[i] === out[i - 4] && out[i - 1] === out[i - 3]) return null;      // no back-and-forth ruts
-  const seen = new Set(out), room = P.length;
-  if (seen.size < Math.min(level === 1 ? 5 : 6, room) || Math.max(...out) - Math.min(...out) < Math.min(level === 1 ? 4 : 6, room - 1)) return null;
-  return out.map(d => ({ d, a: accIn(d % 7, fifth) }));
+  return best && found >= 5 && best.v > 5 ? best.t.map(d => ({ d, a: accIn(d % 7, fifth) })) : null;
+}
+function tryMelody(slots, P, deg, starts, level, few, R) {
+  const N = slots.length, spots = slots.map((s, i) => i).filter(i => i > 0 && i < N - 1 && slots[i - 1].dur >= 12 && !slots[i].inside && slots[i].copy === undefined), skips = {};
+  const most = level === 1 ? 0 : few ? 2 : 4, want = level === 1 ? 0 : few ? 1 + Math.floor(R() * 2) : 2 + Math.floor(R() * 2);
+  for (let k = 0; k < want && spots.length; k++) { const i = spots.splice(Math.floor(R() * spots.length), 1)[0]; if (!skips[i - 1] && !skips[i + 1]) skips[i] = !few && R() < 0.4 ? 3 : 2; }
+  const out = [starts[Math.floor(R() * starts.length)]]; let dir = R() < 0.65 ? 1 : -1, same = 0, used = 0;
+  for (let i = 1; i < N; i++) {
+    const at = out[i - 1], s = slots[i]; let next;
+    if (s.copy !== undefined) { const step = out[s.copy] - out[s.copy - 1]; next = at + step; if (step) dir = Math.sign(step); same = step ? 0 : same + 1; if (Math.abs(step) > 1) { used++; dir = -dir; } }      // the same shape as the measure it echoes, from a new starting note
+    else if (skips[i]) {
+      const o = [1, -1].map(q => at + q * skips[i]).filter(d => P.has(d) && !(skips[i] === 3 && [4, 7].includes(deg(d)) && [4, 7].includes(deg(at)))); if (!o.length) return null;
+      next = o[Math.floor(R() * o.length)]; dir = next > at ? -1 : 1; same = 0; used++;          // turn back after a skip
+    } else if (!s.quick && !skips[i - 1] && same < 1 && i < N - 1 && R() < 0.1) { next = at; same++; }
+    else { if (!skips[i - 1] && R() < (s.inside ? 0.08 : 0.2)) dir = -dir; if (!P.has(at + dir)) dir = -dir; next = at + dir; same = 0; }
+    if (!P.has(next)) return null; out.push(next);
+  }
+  if (level > 1 && used < 1 || used > most || deg(out[N - 1]) !== 1 || Math.abs(out[N - 1] - out[N - 2]) !== 1) return null;      // ends on the key note, by step
+  for (let i = 0; i < N - 1; i++) if (slots[i].phraseEnd && ![2, 3, 5, 7].includes(deg(out[i]))) return null;
+  return out;
+}
+// How much a tune sounds like a tune. Higher is better.
+const CHORD = { I: [1, 3, 5], IV: [4, 6, 1], V: [5, 7, 2, 4] };
+function shape(t, slots, deg, all) {
+  const N = t.length, top = Math.max(...t), low = Math.min(...t), bars = []; let v = 0;
+  slots.forEach((s, i) => { (bars[s.bar] = bars[s.bar] || []).push(i); });
+  // Each measure should outline a chord: home at the start, 5 before the end, home at the end.
+  let fit = 0; bars.forEach((ids, b) => {
+    const w = i => slots[i].dur * (slots[i].pos === 0 ? 2 : slots[i].inside ? 0.4 : 1), sum = ids.reduce((a, i) => a + w(i), 0), of = c => ids.reduce((a, i) => a + (CHORD[c].includes(deg(t[i])) ? w(i) : 0), 0) / sum;
+    fit += b === 0 || b === bars.length - 1 ? of('I') : b === bars.length - 2 ? Math.max(of('V'), of('IV') * 0.8) : Math.max(of('I'), of('IV'), of('V'));
+  });
+  v += 5 * fit / bars.length;
+  // One clear high point, after the opening and before the ending.
+  const peaks = t.map((d, i) => i).filter(i => t[i] === top), where = peaks[0] / N; v += peaks.length === 1 ? 1.2 : peaks.length === 2 ? 0.7 : -0.5 * (peaks.length - 2); if (where > 0.25 && where < 0.85) v += 0.8;
+  // Lines that go somewhere: runs of notes in one direction, not turning back every beat.
+  let turns = 0, moves = 0, was = 0; for (let i = 1; i < N; i++) { const d = Math.sign(t[i] - t[i - 1]); if (d) { moves++; if (was && d !== was) turns++; was = d; } }
+  const rate = turns / Math.max(1, moves); v += rate < 0.15 ? -0.5 : rate <= 0.38 ? 1.5 : rate <= 0.48 ? 0.5 : -2;
+  // Uses a good share of the range, and doesn't circle the same few notes.
+  const span = top - low, room = Math.max(...all) - Math.min(...all); v += span >= Math.min(7, room) ? 1.2 : span >= Math.min(5, room) ? 0.4 : -2;
+  for (let i = 0; i + 7 < N; i++) if (new Set(t.slice(i, i + 8)).size < 4) v -= 0.8;
+  const first = bars.map(ids => t[ids[0]]); for (let b = 1; b < first.length; b++) if (first[b] === first[b - 1]) v -= 0.4;
+  // The first phrase leaves a question (2, 5 or 7) and phrases don't all stop on the same note.
+  const ends = slots.map((s, i) => i).filter(i => slots[i].phraseEnd); if ([2, 5, 7].includes(deg(t[ends[0]]))) v += 0.8;
+  for (let i = 1; i < N; i++) if (deg(t[i - 1]) === 7 && slots[i - 1].dur >= 12 && t[i] < t[i - 1] && !(i > 1 && t[i - 2] > t[i - 1])) v -= 0.4;      // 7 wants to rise to 1
+  return v;
 }
 // A brand-new line for this instrument and level. R is the random source.
 function makeLine(inst, level, R = Math.random) {
@@ -198,8 +228,10 @@ function makeLine(inst, level, R = Math.random) {
     const events = []; let abs = 0;
     bars.forEach((b, bi) => { let pos = 0; b.forEach(f => FIG[f].forEach((e, k) => { events.push({ bar: bi, pos, t: abs + pos, dur: e[0], rest: !!e[1], fig: f, inside: k > 0, quick: f === 'S4' }); pos += e[0]; })); abs += BARS[sig]; });
     const notes = events.filter(e => !e.rest);
-    notes.forEach((n, i) => { n.phraseEnd = n.bar % 4 === 3 && (!notes[i + 1] || notes[i + 1].bar !== n.bar); });
-    let tune = null; for (let k = 0; k < 60 && !tune; k++) tune = writeMelody(notes, inst, level, key, R);
+    notes.forEach((n, i) => { n.phraseEnd = n.bar % 4 === 3 && (!notes[i + 1] || notes[i + 1].bar !== n.bar); n.i = i; });
+    // Inside a repeated measure (or pair of measures), notes keep the shape of the original. The first note is free, so it can start higher or lower.
+    notes.forEach((n, i) => { const from = bars.copy[n.bar], opens = !notes[i - 1] || notes[i - 1].bar !== n.bar; if (from === undefined || (opens && n.bar !== 5)) return; const m = notes.find(x => x.bar === from && x.pos === n.pos); if (m && m.i > 0) n.copy = m.i; });
+    const tune = writeMelody(notes, inst, level, key, R);
     if (!tune) continue;
     notes.forEach((n, i) => { Object.assign(n, tune[i]); n.i = i; n.midi = midiOf(n.d, n.a) + inst[2]; n.slur = false; });      // slur: joined to the next note
     const next = n => { const e = events[events.indexOf(n) + 1]; return e && !e.rest ? e : null; };
@@ -346,9 +378,10 @@ async function scoreTake(raw, rawRate, line, zero, onProgress) {
     const h = fix(shift); let delay = 0, pair;
     const cands = [0, 0.05, 0.1, SET.maxDelay], costOf = d => { const p = match(notes.map(n => ({ midi: n.midi, at: n.t * spt + d })), h, beat); let c = 0; p.forEach((j, i) => { c += j < 0 ? 1 : Math.min(1, Math.abs(h[j].start - notes[i].t * spt - d) / 0.15) + (h[j].midi === notes[i].midi ? 0 : 0.7); }); return { d, p, c }; };
     let best = cands.map(costOf).sort((a, b) => a.c - b.c)[0];
-    const late = best.p.map((j, i) => j < 0 ? null : h[j].start - notes[i].t * spt).filter(v => v !== null && Math.abs(v - best.d) < 0.3 * beat);
-    delay = Math.max(-0.06, Math.min(SET.maxDelay, middle(late))); pair = costOf(delay).p;
-    return { h, pair, delay, middle: middle(late), hits: pair.filter((j, i) => j >= 0 && h[j].midi === notes[i].midi).length };
+    // Only when most of the notes agree on it. If they don't, the lateness is the playing, and every note is judged against the click.
+    const every = best.p.map((j, i) => j < 0 ? null : h[j].start - notes[i].t * spt).filter(v => v !== null), late = every.filter(v => Math.abs(v - best.d) < 0.3 * beat), m = middle(late);
+    delay = late.length && every.filter(v => Math.abs(v - m) <= 0.1).length >= 0.6 * every.length ? Math.max(-0.06, Math.min(SET.maxDelay, m)) : 0; pair = costOf(delay).p;
+    return { h, pair, delay, middle: middle(every), hits: pair.filter((j, i) => j >= 0 && h[j].midi === notes[i].midi).length };
   };
   // A repeated note that was tongued softly can look like one long note. Where one is written, a smaller dip is enough.
   const probe = run(0), F0 = t => Math.max(0, Math.min(env.length - 1, Math.round((t + zero) / 0.005))), cuts = [];
@@ -428,7 +461,7 @@ function drawLine(line, res) {
   const P = line.notes.map(pos), top = Math.max(12, ...P.map(p => p + 3), ...P.map(p => p < 4 ? p + 8 : 0)), low = Math.min(-4, ...P.map(p => p - 3), ...P.map(p => p >= 4 ? p - 8 : 0)), laneA = res ? 34 : 8, laneB = (line.level > 2 ? 26 : line.dyn.length ? 24 : 0) + (res ? 26 : 0);
   const rowH = (top - low) * h + laneA + laneB + 14, H = rows.length * rowH, sig = Math.abs(line.fifth), ks = s * 3.2, gap = s * 0.9;
   const width = e => e.dur <= 3 ? 25 : e.dur <= 6 ? 30 : 20 + 5.6 * Math.sqrt(e.dur);
-  let o = ''; const X = new Map(), out = t => { o += t; };
+  let o = ''; const X = new Map(), geo = [], out = t => { o += t; };
   rows.forEach(([from, to], ri) => {
     const y0 = ri * rowH + laneA + top * h, Y = p => y0 - p * h, bottomY = Y(low), ev = line.events.filter(e => e.bar >= from && e.bar < to);
     const gl = (d, x, p, c, k = 1) => out(`<path fill="${c || ink}" transform="translate(${x} ${Y(p)}) scale(${k * s / 250} ${-k * s / 250})" d="${d}"/>`);
@@ -445,6 +478,7 @@ function drawLine(line, res) {
       const d = line.dyn.find(v => v.bar === b); if (d) out(`<text x="${x0 - 4}" y="${bottomY + 18}" font-family="Georgia,'Times New Roman',serif" font-size="23" font-weight="700" font-style="italic" fill="${ink}">${d.mark}</text>`);
       mine.forEach(e => { X.set(e, x); x += width(e) * k; });
       x += padR;
+      geo.push({ at: b * line.barTicks, x: mine.map(e => [e.pos, X.get(e)]).concat([[line.barTicks, x + 4]]), top: Y(8) - 14, bottom: Y(0) + 14 });
       if (b === line.bars - 1) out(`<rect x="${W - 9}" y="${Y(8)}" width="1.5" height="${s * 4}" fill="${ink}"/><rect x="${W - 5}" y="${Y(8) - 0.6}" width="4.5" height="${s * 4 + 1.2}" fill="${ink}"/>`);
       else out(`<line stroke="${ink}" stroke-width="1.4" x1="${b === to - 1 ? W - 1 : x}" x2="${b === to - 1 ? W - 1 : x}" y1="${Y(8)}" y2="${Y(0)}"/>`);
       // beams join notes shorter than a quarter within one beat
@@ -490,7 +524,18 @@ function drawLine(line, res) {
       out(`<text x="${ex}" y="${ri * rowH + 30}" font-size="13" font-weight="700" text-anchor="middle" fill="${bad}">+${heardName(line, x.midi)}</text>`);
     });
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${line.bars} measures in ${pretty(line.key)} major, ${line.sig} time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">${o}</svg>`;
+  line.geo = geo;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${line.bars} measures in ${pretty(line.key)} major, ${line.sig} time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"><g class="phbg"></g>${o}<g class="phfg"></g></svg>`;
+}
+// The same pacing guide as rhythm reading: a line that moves with the click, and a shaded box on the current beat. null clears it.
+function setPlayhead(line, tick) {
+  const bg = $('music').querySelector('.phbg'), fg = $('music').querySelector('.phfg'); if (!bg || !fg) return;
+  if (tick === null || tick >= line.ticks) { bg.innerHTML = fg.innerHTML = ''; return; }
+  const t = Math.max(0, tick), g = line.geo[Math.floor(t / line.barTicks)], rel = t - g.at;
+  const xOf = p => { let i = 0; while (i < g.x.length - 2 && g.x[i + 1][0] <= p) i++; const [a, xa] = g.x[i], [b, xb] = g.x[i + 1]; return xa + (xb - xa) * (p - a) / (b - a); };
+  const x = xOf(rel) - 4, b0 = Math.floor(rel / 12) * 12, x0 = xOf(b0) - 6;
+  fg.innerHTML = `<line x1="${x}" x2="${x}" y1="${g.top - 6}" y2="${g.bottom + 6}" stroke="#002b5c" stroke-width="2.2" opacity=".8"/>`;
+  bg.innerHTML = tick < 0 ? '' : `<rect x="${x0}" y="${g.top - 10}" width="${xOf(b0 + 12) - 6 - x0}" height="${g.bottom - g.top + 20}" rx="4" fill="#e3ecff"/>`;
 }
 
 /* =========================================================================
@@ -579,6 +624,8 @@ async function start() {
     for (let b = 0; b < inBeats + total; b++) { const f = b % perBar ? CLICK.beat : CLICK.first; clicks.push([t0 + b * beat, f]); }
     const sound = b => click(ctx, ...clicks[b]); let sent = 0; const lag = () => outDelay(ctx);
     say('Listen for the count-in'); let checked = false;
+    // Follows what the student is hearing, so the guide lines up with the click in the headphones.
+    const guide = () => { if (!on() || ctx.state === 'closed' || run.played) return; setPlayhead(line, (ctx.currentTime - lag() - zero) / beat * 12); requestAnimationFrame(guide); }; guide();
     while (true) {
       const now = ctx.currentTime; while (sent < clicks.length && clicks[sent][0] < now + 1.2) sound(sent++);
       const b = Math.floor((now - lag() - t0) / beat);
@@ -591,7 +638,7 @@ async function start() {
       await wait(40); if (!on()) return;
     }
     document.removeEventListener('visibilitychange', gone);
-    say('Listening back…'); $('deck').classList.add('done');
+    run.played = true; setPlayhead(line, null); say('Listening back…'); $('deck').classList.add('done');
     const from = zero - 0.8, x = cut(run, from, zero + total * beat + 0.9), rate = ctx.sampleRate, delays = lag() + run.inDelay; run.stream.getTracks().forEach(t => t.stop());
     const r = await scoreTake(x, rate, line, 0.8 + delays, f => { say(`Listening back… ${Math.round(f * 100)}%`); }); if (!on()) return;
     $('deck').classList.remove('done'); $('deck').hidden = true;
