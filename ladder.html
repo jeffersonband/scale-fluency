@@ -340,7 +340,7 @@ for (const [name, k, range, step] of me && Array.isArray(me.p) ? me.p : []) { co
 const slot = (o = {}) => (o.name || kit()[0]) + '|' + (o.key || key())[0];
 
 function keys() {
-  const now = $('key').value || '0', up = kit()[1], opt = (k, i) => `<option value="${i}">Concert ${k[0]}${up ? ` (your ${spelling(k, up)(k[1])})` : ''}</option>`;
+  const now = $('key').value || '0', up = kit()[1], opt = (k, i) => `<option value="${i}">${spelling(k, up)(k[1])} Major${up ? ` (Concert ${k[0]})` : ''}</option>`;
   $('key').innerHTML = `<optgroup label="First 7 scales">${KEYS.slice(0, 7).map(opt).join('')}</optgroup><optgroup label="Remaining 5">${KEYS.slice(7).map((k, i) => opt(k, i + 7)).join('')}</optgroup>`; $('key').value = now;
 }
 function hill() {
