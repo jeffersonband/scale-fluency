@@ -62,7 +62,7 @@ audio{display:block;width:min(100%,520px);margin:6px 0}
   <p id="about"></p>
   <ul class="tips">
     <li><b>Wear wired headphones.</b> The metronome plays the whole time, and the microphone should hear only you.</li>
-    <li>You get 30 seconds to look at a brand-new line. Then the count-in starts, and you play it once.</li>
+    <li>You get <span id="studySec">30</span> seconds to look at a brand-new line. Then the count-in starts, and you play it once.</li>
     <li>Keep going if you make a mistake. Come back in with the click.</li>
   </ul>
   <p class="small bad">This screen is too narrow to show the whole line. Use a Chromebook, or turn your phone sideways.</p>
@@ -97,6 +97,8 @@ const SET = {
   maxDelay: 0.15,      // steady lateness up to this many seconds is treated as the Chromebook's delay
   blip: 0.12,          // a wrong pitch this short (seconds) that leads straight into the right note is ignored
   study: 30,           // seconds to look over the line
+  moreStudy: 45,       // the same, with the extra study time accommodation
+  slower: 0.82,        // the slower tempo accommodation: 72 becomes 59, and 80 becomes 65
   louder: 2.5          // a dynamic change counts when it is at least this many decibels
 };
 // NYSSMA sight-reading tables, Levels 1 to 3. Ranges and keys are written pitch. Each level adds its keys to the ones before.
@@ -522,8 +524,9 @@ const beats = v => (Math.floor(v) || '') + (v % 1 ? '½' : '');
 const xAt = (geo, line, t) => { const g = geo[Math.min(geo.length - 1, Math.floor(t / line.barTicks))], p = t - g.at; let i = 0; while (i < g.x.length - 2 && g.x[i + 1][0] <= p) i++; const [a, xa] = g.x[i], [b, xb] = g.x[i + 1]; return xa + (xb - xa) * (p - a) / (b - a); };
 // Draws the line. With results, the row above shows notes and the row below shows rhythm.
 function drawLine(line, res) {
-  const s = 12, h = s / 2, W = 1120, ink = '#1d2433', ok = '#1a7f37', bad = '#c62828', warn = '#b45309', clef = line.inst[1], base = clef === 'g' ? 30 : 18, pos = n => n.d - base, rows = [];
-  for (let b = 0; b < line.bars; b += 4) rows.push([b, Math.min(line.bars, b + 4)]);
+  const big = !!acc.l, per = big ? 2 : 4;      // the larger notation accommodation: 2 measures in a row instead of 4, drawn half again as big
+  const s = 12, h = s / 2, W = big ? 746 : 1120, ink = '#1d2433', ok = '#1a7f37', bad = '#c62828', warn = '#b45309', clef = line.inst[1], base = clef === 'g' ? 30 : 18, pos = n => n.d - base, rows = [];
+  for (let b = 0; b < line.bars; b += per) rows.push([b, Math.min(line.bars, b + per)]);
   const P = line.notes.map(pos), top = Math.max(12, ...P.map(p => p + 3), ...P.map(p => p < 4 ? p + 8 : 0)), low = Math.min(-4, ...P.map(p => p - 3), ...P.map(p => p >= 4 ? p - 8 : 0)), laneA = res ? 34 : 8, laneB = (line.level > 2 ? 26 : line.dyn.length ? 24 : 0) + (res ? 26 : 0);
   const rowH = (top - low) * h + laneA + laneB + 14, H = rows.length * rowH, sig = Math.abs(line.fifth), ks = s * 3.2, gap = s * 0.9;
   const width = e => e.dur <= 3 ? 25 : e.dur <= 6 ? 30 : 20 + 5.6 * Math.sqrt(e.dur);
@@ -629,6 +632,10 @@ let me = null;
 try { const v = location.hash.slice(1); if (v) sessionStorage.setItem('sightLink', v); } catch {}
 try { const v = location.hash.slice(1) || sessionStorage.getItem('sightLink') || ''; if (v) me = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(v.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch {}
 if (!me || typeof me.c !== 'string') me = null;
+// Accommodations come from the student's row on the roster: study = extra study time, tempo = slower tempo, large = larger notation.
+const acc = (me && me.a && typeof me.a === 'object') ? { s: !!me.a.study, t: !!me.a.tempo, l: !!me.a.large } : {};
+if (acc.s) $('studySec').textContent = SET.moreStudy;
+const tempoOf = q => acc.t ? Math.floor(q * SET.slower) : q;
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 const mine = INST.map((x, i) => i).filter(i => me && Array.isArray(me.i) && me.i.includes(INST[i][0])), offered = mine.length ? mine : INST.map((x, i) => i);
 $('ins').innerHTML = offered.map(i => `<option value="${i}">${INST[i][0]}</option>`).join('');
@@ -642,7 +649,7 @@ const waiting = new Set(), inst = () => INST[+$('ins').value], wait = ms => new 
 const pickLevel = n => { level = n; document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === n)); about(); };
 function about() {
   const i = inst(), meters = metersFor(level), extra = [`Quarter, half and whole notes, moving by step. Everything is tongued and <i>mf</i>.`, `Adds eighth notes, dotted half notes and one or two small skips. Everything is tongued and <i>mf</i>.`, `Adds dotted quarter–eighth, sixteenths, rests, slurs, more skips, and <i>p</i>, <i>mf</i> and <i>f</i>.`][level - 1].replace('more skips', i[6] === 'few' && level === 3 ? 'one or two small skips' : 'more skips');
-  $('about').innerHTML = `${extra}<br><b>Keys:</b> ${keysFor(i, level).map(pretty).join(', ')} major &nbsp; <b>Meters:</b> ${meters.join(', ')} &nbsp; <b>Tempo:</b> quarter = ${i[5][level - 1]}`;
+  $('about').innerHTML = `${extra}<br><b>Keys:</b> ${keysFor(i, level).map(pretty).join(', ')} major &nbsp; <b>Meters:</b> ${meters.join(', ')} &nbsp; <b>Tempo:</b> quarter = ${tempoOf(i[5][level - 1])}`;
 }
 const show = id => ['setup', 'stage', 'result'].forEach(x => { $(x).hidden = !(x === id || (id === 'result' && x === 'stage')); });
 const say = (t, c) => { $('say').textContent = t; $('say').className = c || ''; };
@@ -692,7 +699,7 @@ async function start() {
   $('go').disabled = true; $('note').className = 'muted'; $('note').textContent = 'Chrome may ask to use the microphone. Choose Allow.';
   try {
     await openMic(run); if (!on()) return close(run);
-    line = makeLine(inst(), level); $('note').textContent = '';
+    line = makeLine(inst(), level); line.tempo = tempoOf(line.tempo); $('note').textContent = '';
     $('what').textContent = `Level ${level} · ${pretty(line.key)} major${line.inst[2] % 12 ? ` (concert ${line.concert})` : ''} · ${line.sig} · quarter = ${line.tempo}`;
     $('music').innerHTML = drawLine(line); $('legend').hidden = true; $('count').textContent = ''; $('deck').hidden = false; $('early').hidden = false; show('stage'); $('stage').scrollIntoView({ block: 'start' });
     // The whole count-off, faded, as in rhythm reading. Each count lights up as it plays.
@@ -700,7 +707,7 @@ async function start() {
     $('ci').innerHTML = words.map((w, i) => (i && i % per === 0 ? '<span class="sep">|</span>' : '') + `<span data-i="${i}">${w}</span>`).join(''); $('ci').style.visibility = 'visible';
     const light = k => $('ci').querySelectorAll('[data-i]').forEach(n => { const i = +n.dataset.i; n.className = i === k ? 'on' : i < k ? 'past' : ''; });
     run.left = false; const gone = () => { if (document.hidden) run.left = true; }; document.addEventListener('visibilitychange', gone);
-    let skip = false; $('early').onclick = () => { skip = true; }; const until = performance.now() + SET.study * 1000;
+    let skip = false; $('early').onclick = () => { skip = true; }; const until = performance.now() + (acc.s ? SET.moreStudy : SET.study) * 1000;
     while (!skip) { const n = Math.ceil((until - performance.now()) / 1000); if (n <= 0) break; say('Look it over. Finger along silently.'); $('count').textContent = n; await wait(100); if (!on()) return; }
     $('early').hidden = true;
     // Count-in, then the line, with the click all the way through.
@@ -775,7 +782,7 @@ function results(r) {
   if (r.dyn) lines.push(`<b>Dynamics:</b> ${r.dyn.map(d => `<i>${d.from}</i> to <i>${d.to}</i> in measure ${d.bar + 1}: ${d.db === null ? 'could not tell' : `${d.heard ? 'heard' : 'not clear'} (${Math.abs(d.db)} dB ${d.db < 0 ? 'softer' : 'louder'})`}`).join('; ')}.`);
   $('art').innerHTML = lines.map(x => `<p>${x}</p>`).join('');
   $('odd').textContent = r.holes ? 'Your Chromebook skipped parts of the recording, so this score may be too low. Close other tabs and try a new line.' : r.wireless ? 'Your headphones may be wireless. Wired ones give a fairer rhythm score.' : r.behind > SET.maxDelay * 1000 + 30 ? 'You were behind the click for most of the line.' : '';
-  const flags = [r.left && 'left tab', r.wireless && 'long delay', r.holes && 'sound gaps', r.octave && `octave ${r.octave < 0 ? 'low' : 'high'}`].filter(Boolean).join(', ');
+  const flags = [r.left && 'left tab', r.wireless && 'long delay', r.holes && 'sound gaps', r.octave && `octave ${r.octave < 0 ? 'low' : 'high'}`, acc.s && 'more study', acc.t && 'slower', acc.l && 'larger'].filter(Boolean).join(', ');
   last = { id: 'sr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), body: { app: 'sight', mode: 'Practice', level, instrument: line.inst[0], key: line.key, concert: line.concert, meter: line.sig, tempo: line.tempo,
     notes: [n.right, n.wrong, n.missed, n.extra], rhythm: [t.right, t.early, t.late, t.length, t.missed, t.extra], tongued: a.tongued, slurred: a.slurred, dynamics: r.dyn ? r.dyn.map(d => `${d.from}-${d.to} ${d.db === null ? '?' : d.heard ? 'yes' : 'no'}`).join(', ') : '', delay: r.behind, flags, line: textOf(line) } };
   save(last); $('result').scrollIntoView({ block: 'nearest' });
