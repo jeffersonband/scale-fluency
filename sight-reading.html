@@ -7,14 +7,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap">
 <style>
 /* Colors, type, cards, buttons and logo match the Jefferson Band Learning Suite. */
-:root{color-scheme:light;--ink:#1d2433;--muted:#667085;--line:#d0d5dd;--accent:#002b5c;--ok:#1a7f37;--bad:#c62828;--warn:#b45309;--bg:#f6f7f9}
+:root{color-scheme:light;--logo:url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQxIiBoZWlnaHQ9IjUwOCIgdmlld0JveD0iMCAwIDY0MSA1MDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF82MV8yMSkiPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTI0OC4xIDI3NC43OUMyNDEuODggMjgzLjc1IDIzNS42NCAyOTIuNjkgMjI5LjM0IDMwMS41OEwyMjkuMzMgMzAxLjU3QzE5My42IDM1MC42NCAxMjkuMTMgNDMzLjg5IDY0LjI4MDMgNDM1LjU3QzU4LjM2MDMgNDM1LjY0IDUwLjU0OTcgNDM0Ljg1IDQ2Ljk2OTcgNDMwLjI1QzQ1LjE3OTkgNDI3LjczIDQ0Ljg2MDIgNDI0LjMzIDQ0LjkxMDEgNDIxLjE1QzQ1LjEzMDEgNDE1LjU3IDQ3LjY2MDMgNDEwLjAwOSA1MS41NzAzIDQwMy42ODlDNTUuMTEwMiAzOTguMDUgNTkuNjgwMiAzOTIuNDQgNjQuNzA5OSAzODcuMDdDOTEuNDU5OSAzNTkuMDIgMTI1LjIgMzM4LjU3IDE1OS40MSAzMjAuNjdDMTg4Ljg2IDMwNS4yNyAyMTguMzYgMjg5LjggMjQ4LjEgMjc0Ljc5Wk0yMDcuNDIgMzA3LjA5QzE4Mi42IDMyMC45NyAxNTguMTYgMzM1LjQ3IDEzNC4xODEgMzUwLjYzQzEzMi4wMjYgMzUyLjA1MiAxMjkuODY4IDM1My40ODYgMTI3LjcxIDM1NC45M0MxMjAuMzk1IDM1OS43OTQgMTEzLjA3NCAzNjQuNzggMTA2LjAxNyAzNzAuMDc4QzEwNS41NjEgMzcwLjQxNSAxMDUuMTA1IDM3MC43NTEgMTA0LjY1IDM3MS4wOUMxMDQuNTY4IDM3MS4xNTEgMTA0LjQ5IDM3MS4yMTggMTA0LjQxNiAzNzEuMjg3Qzk5LjY1NCAzNzQuOTMyIDg3LjYxMTQgMzg0LjgxMiA4Ni4xMjIxIDM4Ni4wMzVDODYuMDcwNSAzODYuMDc1IDg2LjAxOTMgMzg2LjExNiA4NS45Njk3IDM4Ni4xNkM4Mi40NTk4IDM4OS4yNCA3OS4wNTk3IDM5Mi40MTEgNzUuNzk5OCAzOTUuNjlDNzAuNTggNDAxLjAzIDY2LjAyMDEgNDA2LjUxIDYyLjk5MDIgNDExLjQ3QzYxLjMzMDIgNDE0LjI4IDYwLjI0MDYgNDE2LjMxIDU5LjYwMDYgNDE4LjQxQzU5LjEzMDYgNDE5Ljk0IDYwLjI1MDYgNDIxLjUyIDYxLjg1MDYgNDIxLjU3SDYxLjg3OTlMNjEuODkwNiA0MjEuNThDNzUuNzgwNSA0MjEuOCA4OS40NjAzIDQxNy4yNDkgMTAyLjQxIDQxMC4yN0MxMDIuNTUzIDQxMC4xOTEgMTAyLjY4NiA0MTAuMTAzIDEwMi44MDkgNDEwLjAwNkMxMDUuMTQ1IDQwOC41NiAxMTYuODk5IDQwMS4yNjQgMTIyLjYyIDM5Ny4yNEMxMjkuMTMgMzkyLjY2IDEzNS4xMiAzODcuNDMgMTQwLjg2IDM4Mi4zOEMxNTMuNTUgMzcxLjA3IDE2NS4xOSAzNTguNzkgMTc2LjQyIDM0NS45MkMxODcuMTQgMzMzLjI5IDE5Ny40MjEgMzIwLjMxIDIwNy40MzEgMzA3LjFDMjA3LjQyIDMwNy4xMDUgMjA3LjQwOSAzMDcuMTExIDIwNy4zOTggMzA3LjExN0MyMDcuNDA1IDMwNy4xMDggMjA3LjQxMyAzMDcuMDk5IDIwNy40MiAzMDcuMDlaIiBmaWxsPSIjMDAyYjVjIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMzA2LjYzIDBDMzQwLjkgNC43NDQ4N2UtMDYgMzc0LjE2IDYuNzIwMjQgNDA1LjQ2IDE5Ljk1MDJDNDA4LjcyIDIxLjMzMDIgNDExLjk0IDIyLjc4MDEgNDE1LjEzIDI0LjI5QzQxNi43MiAyNS4wNSA0MTguNDkgMjUuMzQwMSA0MjAuMjQgMjUuMTIwMUM0MjYuNzQgMjQuMjkwMSA0NDMuODIgMjIuMTU5OCA0NTcuMDcgMjEuMDQ5OEM0NTguNjYgMjAuOTA5OCA0NjAuMjIgMjAuNTEgNDYxLjY2IDE5LjgzMDFDNDYyLjM0IDE5LjUyMDEgNDYzLjAyIDE5LjE5OTYgNDYzLjcgMTguODg5NkM0NzMuNDEgMTQuNzE5NyA0ODMuNDEgMTEuMDkwMyA0OTMuNzUgOC4yODAyN0M1MDUuOTEgNS4xMzAyOCA1MjIuNyAzLjU3MDI0IDUzNC4xNiA5Ljc0MDIzQzU0OC45NiAxNy42MTAyIDU1MS41MyAzNy4zNTk4IDUzOS4yNCA0OC41MDk4QzUyOS44MiA1Ni45NDk4IDUxNi43IDU3Ljk4OTcgNTA1LjAxIDU2LjY3OTdDNDk4LjgyIDU2LjAyOTcgNDkyLjYxIDU1LjkzOTcgNDg2LjQgNTYuMTc5N0M0ODUuMzggNTYuMjE5NyA0ODQuMzcgNTYuNDUgNDgzLjQ0IDU2Ljg3OTlDNDgyLjgxIDU3LjE2OTkgNDgyLjE4IDU3LjQ3MDMgNDgxLjU2MSA1Ny43ODAzQzQ3OS42NDEgNTguNzAwMyA0NzcuNzUgNTkuNjgwMiA0NzUuODcgNjAuNzAwMkM0NzQuNTQgNjEuNDMwMyA0NzQuMzQxIDYzLjI0IDQ3NS40NzEgNjQuMjVDNDc5LjEzMSA2Ny41MTk5IDQ4Mi43MSA3MC44OSA0ODYuMiA3NC4zNzk5QzQ5My4zIDgxLjQ4OTkgNDk5Ljk0MSA4OC45NSA1MDYuMTAxIDk2Ljc1QzUwNi42NDEgOTcuNDI5OCA1MDcuNTEgOTcuNzYwMyA1MDguMzcgOTcuNjEwNEM1NDkuNCA5MC4zNTA0IDU5MS4zIDg4LjU4IDYzMy43OSA5NC43NUw2MzMuOCA5NC43MTk3QzYzNy45NSA5NS4yMjk3IDY0MC44OSA5OS4wMTAyIDY0MC4zOCAxMDMuMTZDNjM5Ljg4IDEwNy4yMiA2MzYuMjQgMTEwLjEzIDYzMi4yIDEwOS43N0M2MDYuODQgMTA3LjQ4IDU4MS40NSAxMDcuMTYgNTU2LjMgMTA5LjQ0QzU0NC45NiAxMTAuNDkgNTMzLjczIDExMi4wOCA1MjIuNjAxIDExNC4xM0M1MjAuOTUxIDExNC40MyA1MjAuMTIxIDExNi4zMiA1MjEuMDIxIDExNy43NEM1MzAuODggMTMzLjM2IDUzOC4xODEgMTQ5LjUgNTQwLjMxMSAxNTQuMzhDNTQwLjcgMTU1LjI3IDU0MS41OCAxNTUuODMgNTQyLjU1IDE1NS44QzU0OC42NSAxNTUuNTkgNTcxLjIyIDE1NS4xNCA1OTcuNyAxNTguOTRDNjAxLjU1IDE1OS40OSA2MDQuNTkgMTYyLjczIDYwNC41MyAxNjYuNjFDNjA0LjQ2IDE3MS4yNiA2MDAuMzkgMTc0LjY2IDU5NS45NCAxNzQuMTFDNTgwLjggMTcyLjIyIDU2NS41NiAxNzEuNjcgNTUwLjQgMTcyLjQ2QzU0OC44NCAxNzIuNTQgNTQ3LjggMTc0LjA5IDU0OC4yOCAxNzUuNThDNTUyLjE5IDE4Ny42NCA1NTUuMTcgMTk5Ljk1IDU1Ny4yMiAyMTIuNDZDNTU3LjQgMjEzLjU4IDU1OC4zNCAyMTQuNDEgNTU5LjQ3IDIxNC40NUM1NjcuNzYgMjE0Ljc3IDU3Ni4wNCAyMTUuNDUgNTg0LjIzIDIxNi40OUM1ODguMzkgMjE3IDU5MS4zNSAyMjAuNzcgNTkwLjg0IDIyNC45M0M1OTAuMzQgMjI5LjA1IDU4Ni42IDIzMS45OSA1ODIuNSAyMzEuNTVDNTc1LjcgMjMwLjk1IDU2OC45MSAyMzAuNTYgNTYyLjEzIDIzMC40M0M1NjAuNzIgMjMwLjQgNTU5LjYxIDIzMS42MSA1NTkuNzIgMjMzLjAxQzU2MC4yOSAyMzkuOTQgNTYwLjU4IDI0Ni42OCA1NjAuNTggMjUzLjkyQzU2MC41OCAyNjEuMTYgNTYwLjI3IDI2OC4zNiA1NTkuNjcgMjc1LjVDNTU5LjU2IDI3Ni44MyA1NjAuNTUgMjc3Ljk5IDU2MS44OCAyNzguMDhDNTY1LjE1IDI3OC4zIDU2OC4wMiAyODAuNTIgNTY4LjgyIDI4My43QzU3MC4xOCAyODkuMDkgNTY2LjA2IDI5My43IDU2MS4wOCAyOTMuNTFINTYwLjgxMUw1NTkuNjIgMjkzLjQ3QzU1OC40MiAyOTMuNDIgNTU3LjM4IDI5NC4yOCA1NTcuMTkgMjk1LjQ2QzU1My45NyAzMTUuMTEgNTQ4LjQzIDMzNC4yOSA1NDAuNjEgMzUyLjc4QzUyNy44MSAzODMuMDIgNTA5LjUxIDQxMC4xNyA0ODYuMTkgNDMzLjQ5QzQ2Mi44OCA0NTYuODEgNDM1LjcyIDQ3NS4xMiA0MDUuNDggNDg3LjkxQzM3NC4xNiA1MDEuMTUgMzQwLjkgNTA3Ljg3IDMwNi42MyA1MDcuODdDMjcyLjM2IDUwNy44NyAyMzkuMSA1MDEuMTYgMjA3Ljc4IDQ4Ny45MUMxODUuMSA0NzguMzIgMTY0LjE4IDQ2NS42MiAxNDUuMjkgNDUwLjA0QzE0My44NyA0NDguODYgMTQxLjg0IDQ0OC43OSAxNDAuMzMgNDQ5Ljg2QzExNi43NCA0NjYuNjMgOTAuNzM5OCA0NzguMTEgNjIuMjA5OSA0NzguODlDMzcuOTgwMiA0NzkuODIgMTMuNTIwNCA0NjguNzIgNC4xMTAzMyA0NDQuOUMtMi4xMjk2NyA0MjkuODkgLTAuNzQ5OTAxIDQxMS42NCA0Ljg3MDEgMzk3LjM5QzE0LjUyMDEgMzczLjIgMzYuMDkwMyAzNTEuMiA2Mi4wNCAzMzEuOTRDNjMuNDIgMzMwLjkyIDY0LjAwOTcgMzI5LjE0IDYzLjUwOTcgMzI3LjQ5QzU2LjMyOTggMzAzLjc3IDUyLjY5MDUgMjc5LjEzIDUyLjY5MDQgMjUzLjk0QzUyLjY5MDQgMjE5LjY3IDU5LjQwMDQgMTg2LjQxIDcyLjY1MDQgMTU1LjA5Qzg1LjQ1MDQgMTI0Ljg1IDEwMy43NSA5Ny42OTk4IDEyNy4wNyA3NC4zNzk5QzE1MC4zOCA1MS4wNTk5IDE3Ny41NCAzMi43NDk5IDIwNy43OCAxOS45NkMyMzkuMSA2LjcyMDAzIDI3Mi4zNiA0LjU1MDEyZS0wNSAzMDYuNjMgMFpNNTI5LjUxIDE3Ni4zNEM1MjkuMTMgMTc1LjI2IDUyOC4wNCAxNzQuNiA1MjYuOTEgMTc0Ljc2QzQ4MC40IDE4MS40MiA0MzYuMzIgMTk5Ljg2IDM5My4wOCAyMTcuOTNDMzY0Ljg4IDIyOS40MSAzMzYuOTcgMjQxLjY3IDMwOS40IDI1NC42NkMzMDcuNjQgMjU1LjQ5IDMwNi4xMyAyNTYuNzUgMzA0Ljk5IDI1OC4zM0MyODEuMDcgMjkxLjQ5IDI1Ni44MiAzMjQuNDggMjMxLjIzIDM1Ni4zN0MyMTAuODQgMzgxLjM5IDE4Ny4wOCA0MTAuOCAxNTkuNzQgNDM0LjU0QzE1OC40OCA0MzUuNjMgMTU4LjUgNDM3LjYgMTU5LjggNDM4LjY0QzIwMC4xIDQ3MC43MSAyNTEuMTIgNDg5Ljg5IDMwNi42MyA0ODkuODlMMzA2LjY2IDQ4OS44OEMzOTkuOTIgNDg5Ljg4IDQ4MC41NCA0MzUuNzUgNTE4Ljg0IDM1Ny4yMUM1MTkuNjMgMzU1LjYxIDUxOC40IDM1My43NSA1MTYuNjIgMzUzLjgxQzUwOS44OSAzNTQuMDMgNTAyLjkyIDM1NC40MSA0OTYuNTMgMzU0LjkzQzQ5MS4zNSAzNTUuMjIgNDgzLjQ0IDM1Ni4yMyA0NzguMjEgMzU2LjgyTDQ2OS4xNSAzNTguMjZDNDYwLjQ4IDM1OS42MyA0NTAuODIgMzYxLjg1IDQ0Mi4zIDM2NC4xM0M0MTIuNjUgMzcyLjA0IDM4My41OCAzODQuNDggMzU1LjU5IDM5Ny4wMUMzMjEuMzYgNDEyLjY2IDI4Ny42OSA0MjkuNDMgMjU0LjAyIDQ0Ni4zN0MyNDcuNzcxIDQ0OS41IDI0MC4xNiA0NDYuOTggMjM3LjAzIDQ0MC43M0MyMzMuODIgNDM0LjM2MSAyMzYuNTYgNDI2LjU0IDI0My4wNSA0MjMuNTZDMjk3LjgzIDM5OC42NSAzNTIuMzIgMzcyLjM5IDQwOS44NiAzNTMuOTdDNDE1LjE1IDM1Mi4yIDQyMi45NyAzNTAuMDQgNDI4LjQ0IDM0OC42MUM0MzEuMTkgMzQ3Ljg4IDQzNS4wODEgMzQ2LjgyIDQzNy44NTEgMzQ2LjI4QzQ2Mi44MSAzNDAuMzEgNDg5LjA5IDMzNy45NiA1MTQuNzIgMzM4QzUxNy45IDMzNy45MyA1MjEuNyAzMzcuOTkgNTI1LjQ0IDMzOC4wNkM1MjYuNDUgMzM4LjA2OSA1MjcuMzcgMzM3LjQ2IDUyNy43MiAzMzYuNTFDNTMyLjYgMzIzLjQ0IDUzNi4zNiAzMDkuODMgNTM4Ljg3IDI5NS43OUM1MzkuMTMgMjk0LjMyIDUzNy45OCAyOTIuOTkgNTM2LjQ5IDI5M0M1MjguOTEgMjkzLjA3IDUyMC44OSAyOTMuNCA1MTMuNjIgMjk0LjExQzUxMC45MSAyOTQuMzYgNTA2LjkxIDI5NC42MyA1MDQuMjcgMjk1LjA0QzQ3Mi45ODEgMjk4Ljc4IDQ0Mi41NCAzMDguMSA0MTMuMDYxIDMxOS4wNUMzNjUuMjMxIDMzNy4xNyAzMTguODIgMzU5LjYgMjcyLjc2IDM4Mi4wNUMyNjYuNDMgMzg1LjEzIDI1OC44IDM4Mi41IDI1NS43MSAzNzYuMTdDMjUyLjU1IDM2OS43MSAyNTUuNCAzNjEuODcxIDI2MS45NiAzNTguOTRDMzA5LjQgMzM3LjY5IDM1Ni44MzEgMzE2LjYzIDQwNi4xODEgMjk5Ljc1QzQzMi43NiAyOTAuODcgNDU5Ljc4IDI4My4yOCA0ODcuNjMgMjc5LjQ2QzQ5MC45NyAyNzguODggNDk5LjAzIDI3OC4xOSA1MDIuNDggMjc3Ljc5QzUwMy42OTEgMjc3LjY1IDUwNi4yMSAyNzcuNDQgNTA3LjQ0IDI3Ny40QzUxNS4xNiAyNzYuODUgNTI0LjUxIDI3Ni42MSA1MzIuMjkgMjc2LjYzQzUzNC41MyAyNzYuNjYgNTM2Ljg2IDI3Ni43MyA1MzkuMiAyNzYuODFDNTQwLjQ2IDI3Ni44NSA1NDEuNTUgMjc1LjkgNTQxLjY2IDI3NC42NEM1NDIuMjYgMjY3LjgyIDU0Mi41NyAyNjAuOSA1NDIuNTcgMjUzLjk0QzU0Mi41NyAyNDYuOTggNTQyLjI2IDI0MC4xIDU0MS42NyAyMzMuMjlDNTQxLjU2IDIzMS45OCA1NDAuNCAyMzEuMDIgNTM5LjA5IDIzMS4xM0M1MzYuMjggMjMxLjM3IDUzMy40MyAyMzEuNjQgNTMwLjc2IDIzMS44NUM1MzAuNzIgMjMxLjg1IDUzMC42MzIgMjMxLjg2IDUzMC42MyAyMzEuODZMNTI2LjAyMSAyMzIuNTFDNTE4Ljc1MSAyMzMuMzggNTA5Ljk1IDIzNS4wOCA1MDIuNzQgMjM2LjUyQzQ5OS44NyAyMzcuMjEgNDkxLjg2IDIzOS4xMiA0ODguODcgMjM5LjgzQzQ0NS4zNyAyNTEuNCA0MDMuODEgMjY4LjYyIDM2Mi4zOCAyODYuMjhDMzM4LjU4IDI5Ni40MyAzMjIuNDQgMzAzLjcxIDI5OC43NyAzMTQuMzNDMjkyLjM1IDMxNy4yMiAyODQuODExIDMxNC4zNSAyODEuOTMxIDMwNy45M0MyNzguOTcxIDMwMS4zOCAyODIuMDcxIDI5My42MyAyODguNzIxIDI5MC45MkMzNDMuMTIgMjY4Ljc0IDM4OS45NSAyNDkuNTIgNDQ2LjI1IDIzMi4xOEM0NTguNjcgMjI4LjM4IDQ3MS45MyAyMjQuODggNDg0LjU4IDIyMS45NUM0OTAuMjEgMjIwLjg4IDQ5OC41OCAyMTguOTMgNTA0LjIgMjE4LjE3QzUxMiAyMTYuOCA1MjEuMjYgMjE1Ljc3IDUyOS4wOCAyMTVDNTMxLjU3IDIxNC44MSA1MzQuMDYxIDIxNC42NyA1MzYuNTYxIDIxNC41NkM1MzggMjE0LjQ5OSA1MzkuMDcxIDIxMy4xODkgNTM4LjgxMSAyMTEuNzdDNTM2LjYxMSAxOTkuNjEgNTMzLjQ5IDE4Ny43NyA1MjkuNTEgMTc2LjM0Wk01MTQuMzUgMTguNDEwMkM1MDYuNjYgMTguNDgwMiA0OTkuMDQgMjAuNjUwNCA0OTEuOTUgMjMuMzYwNEw0ODAuMDQgMjguMDE5NUM0NzYuMzcgMjkuMzc5NSA0NzIuNzggMzAuODY5OCA0NjkuMjQgMzIuNDY5N0M0NjguMzEgMzIuODg5NyA0NjcuMzMgMzMuMTU5OCA0NjYuMzEgMzMuMjU5OEM0MjQuOSAzNy4xODk4IDM4My44NjkgNDQuMTc5OSAzNDQuMTQgNTcuMDQ5OEMzMDYgNjkuNTA5OCAyNTguMiA4OS42Nzk5IDIzOC40NSAxMjYuOTc5QzIzMS4yOSAxNDAuNTY5IDIyOS41OSAxNTcuMDYgMjM0LjM2IDE3MS45MkMyMzkgMTg3LjAzIDI1Mi41OCAyMDAuODMgMjY5LjI1IDIwMC42N0MyNzQuNzIgMjAwLjY4IDI3Ny45MyAxOTMuOTk5IDI3NC40IDE4OS43MjlDMjcyLjk0IDE4Ny44MiAyNzEuMTEgMTg1Ljc2IDI2OS41IDE4My44NkMyNjIuODkgMTc1Ljc1IDI2MS4wNSAxNjYuNzMgMjYwLjc3IDE1Ni4wMkMyNTkuMzAxIDEyMC44OSAzMjIuNjUgODcuODUgMzUxLjA4IDc1LjU4MDFDMzc2LjE5IDY0LjgzMDEgNDA4Ljg4IDU0LjM1OTcgNDQxLjA3IDQ4LjQyOTdDNDIyLjU2IDYwLjk2OTYgNDA1LjgzIDc2LjI1OTkgMzkwLjAyIDkxLjgzOThDMzQ1LjMgMTM2LjY2IDMwOC4zOSAxODcuODkgMjcyLjQxIDIzOS42N0MyNzEuNjQgMjQwLjc3IDI3MC41NiAyNDEuNjIgMjY5LjMxIDI0Mi4xQzI1Ny41MSAyNDYuNjYgMjQ1Ljc0OSAyNTEuMzUgMjM0LjA2IDI1Ni4yMUMyMDQuMjcgMjY4LjU3IDE3NC44NCAyODEuNzUgMTQ3IDI5OC4xN0MxMTEuODggMzE5LjI5IDc2LjA3MDQgMzM5Ljc3IDQ1LjE5MDQgMzY3LjMyQzMxLjc2MDQgMzc5Ljc4IDE4LjA4MDUgMzk1LjY0IDE0LjczMDUgNDE0LjdDMTEuOTYwNSA0MjkuODkgMTYuOTUgNDQ3LjA4IDMwLjAwOTcgNDU2LjI2QzUxLjc4OTcgNDcxLjgyIDg1Ljc5MDEgNDYzLjkzIDEwNy45MSA0NTMuMDFDMTU3LjIxIDQyOC4xNyAxOTcuNCAzNzUuNjEgMjMxLjQyIDMzMy4xOEMyNTEuNTcgMzA3LjQ3IDI3MS41MiAyODEuMDUgMjkwLjkzIDI1NC41MUMyOTEuNTkgMjUzLjYxIDI5Mi40NiAyNTIuODkgMjkzLjQ2IDI1Mi40MUMzMDUuNDIgMjQ2LjY3IDMxNy40NCAyNDEuMDUgMzI5LjUyIDIzNS41OEMzNTguNDQgMjIyLjI1IDM4Ny42IDIwOS4zNCA0MTcuMSAxOTcuMDRDNDE3LjY2IDE5Ni44MSA0MTcuOTkgMTk2LjIgNDE3Ljg0IDE5NS41OUM0MTcuNjggMTk0LjkyIDQxNyAxOTQuNSA0MTYuMzMgMTk0LjY2QzQwMC43NCAxOTguNDIgMzg1LjMgMjAyLjc3IDM2OS45NSAyMDcuNEMzNTAuMTUgMjEzLjM5IDMzMC41MiAyMTkuODUgMzExLjAzIDIyNi43MUMzMTMuMTggMjIzLjcgMzE1LjM0IDIyMC42ODkgMzE3LjQ3IDIxNy42ODlDMzQ1LjE3IDE3OC45OCAzNzEuOTQgMTM5LjkxIDQwMy4xNCAxMDQuMTVDNDIzLjg0IDgwLjkwMDUgNDQ3LjA3IDU4LjEyOTcgNDc1LjMxIDQ0LjYzOTZDNDc2LjM5IDQ0LjExOTYgNDc3LjU4IDQzLjgyOTggNDc4Ljc4IDQzLjc1OThDNDg4Ljc2IDQzLjIxOTggNDk4LjM0IDQzLjM0OTggNTA3LjI0IDQ0LjI5OThDNTEyLjczIDQ0Ljg3OTggNTE4LjI1IDQ0Ljc3MDIgNTIzLjY4IDQzLjExMDRDNTI2LjgzIDQyLjE1MDQgNTMwLjU3IDQwLjE2OTggNTMyLjYxIDM3LjAwOThDNTM2Ljc5IDMwLjg4OTggNTMzLjU2IDIzLjA1OTggNTI3LjE0IDIwLjM3OTlMNTI3LjEyIDIwLjM4OTZDNTIyLjQ4IDE4LjQzOTcgNTE4LjgzIDE4LjQzMDIgNTE0LjM1IDE4LjQxMDJaTTMwOC4xOSAxOEMxODAuMTIgMTcuMTcgNzIuMTcwMiAxMjMuMTIgNzAuNzAwMiAyNTEuMTlDNzAuNDUwMiAyNzMuNjUgNzMuMzQwMyAyOTUuNCA3OC45NTAyIDMxNi4wMkM3OS40MjAxIDMxNy43NTkgODEuNDU5NyAzMTguNTEgODIuOTY5NyAzMTcuNTRDMTE2LjA5IDI5Ni4yNyAxNTIuNjcgMjc5LjExIDE3OS44NiAyNjdDMjA0LjkxIDI1Ni4wNyAyMzAuMjEgMjQ2LjI0IDI1NS42NSAyMzYuODdDMjU3LjYyIDIzNi4xNCAyNTkuMzIxIDIzNC44MyAyNjAuNTIgMjMzLjExQzI2NC43OCAyMjcuMDIgMjY5LjAzIDIyMC45MyAyNzMuMyAyMTQuODRDMjcxLjA2IDIxNS4wNiAyNjguNjQgMjE0Ljk2IDI2Ni4wNjEgMjE0LjQ3QzI0MS42NDEgMjEyLjc1IDIyMy4zMzEgMTkxLjg0IDIxOC45MzEgMTY4Ljg3QzIxMS42MjEgMTM0Ljg4IDIzMC43OSAxMDQuNyAyNTUuOTggODQuOTUwMkMyOTIuMDMgNTYuOTUwMiAzMzkuNzYxIDQxLjMzIDM4NS41NjEgMzEuNTRDMzYxLjM0MSAyMi45NDAxIDMzNS4zMSAxOC4xOCAzMDguMTkgMThaTTUwMS4wNjEgMTIwLjI2QzUwMC41MDEgMTE5LjQ1IDQ5OS40OCAxMTkuMDcgNDk4LjUyIDExOS4zQzQ1NS41ODEgMTI5Ljc3IDQxNC4xOCAxNDYuNTggMzc0LjE2IDE2NS43NkMzNzEuODcgMTY2Ljg2IDM2OS44OSAxNjguNSAzNjguMzggMTcwLjU1QzM1OS43NSAxODIuMjggMzUxLjE4IDE5NC4wOCAzNDIuNjUgMjA1LjkzQzM2NC43MiAxOTguMjIgMzg2Ljc4MSAxOTAuNzQgNDA5LjEwMSAxODMuNzJDNDQ0LjczIDE3Mi4zMSA0ODEuMjUxIDE2MS43NCA1MTguNjEgMTU3LjU3QzUyMC4yMyAxNTcuMzkgNTIxLjIxIDE1NS42OSA1MjAuNTIxIDE1NC4yMkM1MTQuOTcxIDE0Mi4zMiA1MDguNDQgMTMwLjk3IDUwMS4wNjEgMTIwLjI2Wk0zODMuNjYgNzcuOTZDMzU3LjE4IDg3LjI2OTkgMzMxLjg2IDk5LjMwMDIgMzA5Ljk0IDExMy45NUMyOTcuMjEgMTIyLjg4IDI4Mi4xMyAxMzQuMjggMjc2LjE5IDE0OC4zN0MyNzQuNTggMTUyLjI4IDI3NC4xNzEgMTU1LjMzIDI3NC4yMjEgMTU5LjE1QzI3NC4yMjEgMTcyLjU2IDI4OS45NSAxODIuMzMgMjkxLjM4IDE4OS4zMkMzMTYuMzIgMTU0LjYxIDM0Mi4zOSAxMjAuNjkgMzcyLjIzIDg5LjYxMDRDMzc1Ljk3IDg1LjcxMDQgMzc5Ljc4IDgxLjgwOTkgMzgzLjY2IDc3Ljk2Wk00NTguODQgNzMuNjc5N0M0NTguMDYgNzMuMDIwMSA0NTYuOTIgNzIuOTg5OSA0NTYuMTEgNzMuNTk5NkM0NTEuNCA3Ny4xNTk2IDQ0Ni44MyA4MC45NTA0IDQ0Mi40MSA4NC44NjA0QzQyNy42OCA5OC4wNjAyIDQxNC4xMiAxMTIuODMgNDAxLjI3IDEyOC4yN0M0MjguMDggMTE3Ljk1IDQ1NS40MjEgMTA5LjE5IDQ4My4xODEgMTAyLjc2VjEwMi43N0M0ODQuOTMgMTAyLjM1OSA0ODUuNjQgMTAwLjI1IDQ4NC40NiA5OC45MDA0QzQ3Ni41NyA4OS44NjA0IDQ2OC4wMSA4MS40Mjk3IDQ1OC44NCA3My42Nzk3WiIgZmlsbD0iIzAwMmI1YyIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzYxXzIxIj4KPHJlY3Qgd2lkdGg9IjY0MC40MyIgaGVpZ2h0PSI1MDcuODkiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==");--ink:#1d2433;--muted:#667085;--line:#d0d5dd;--accent:#002b5c;--ok:#1a7f37;--bad:#c62828;--warn:#b45309;--bg:#f6f7f9}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 /* Band logo behind the page. To make it fainter or stronger, change opacity. */
-body::before{content:"";position:fixed;inset:70px 0 10px;z-index:-1;pointer-events:none;opacity:.07;background:url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQxIiBoZWlnaHQ9IjUwOCIgdmlld0JveD0iMCAwIDY0MSA1MDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF82MV8yMSkiPgo8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTI0OC4xIDI3NC43OUMyNDEuODggMjgzLjc1IDIzNS42NCAyOTIuNjkgMjI5LjM0IDMwMS41OEwyMjkuMzMgMzAxLjU3QzE5My42IDM1MC42NCAxMjkuMTMgNDMzLjg5IDY0LjI4MDMgNDM1LjU3QzU4LjM2MDMgNDM1LjY0IDUwLjU0OTcgNDM0Ljg1IDQ2Ljk2OTcgNDMwLjI1QzQ1LjE3OTkgNDI3LjczIDQ0Ljg2MDIgNDI0LjMzIDQ0LjkxMDEgNDIxLjE1QzQ1LjEzMDEgNDE1LjU3IDQ3LjY2MDMgNDEwLjAwOSA1MS41NzAzIDQwMy42ODlDNTUuMTEwMiAzOTguMDUgNTkuNjgwMiAzOTIuNDQgNjQuNzA5OSAzODcuMDdDOTEuNDU5OSAzNTkuMDIgMTI1LjIgMzM4LjU3IDE1OS40MSAzMjAuNjdDMTg4Ljg2IDMwNS4yNyAyMTguMzYgMjg5LjggMjQ4LjEgMjc0Ljc5Wk0yMDcuNDIgMzA3LjA5QzE4Mi42IDMyMC45NyAxNTguMTYgMzM1LjQ3IDEzNC4xODEgMzUwLjYzQzEzMi4wMjYgMzUyLjA1MiAxMjkuODY4IDM1My40ODYgMTI3LjcxIDM1NC45M0MxMjAuMzk1IDM1OS43OTQgMTEzLjA3NCAzNjQuNzggMTA2LjAxNyAzNzAuMDc4QzEwNS41NjEgMzcwLjQxNSAxMDUuMTA1IDM3MC43NTEgMTA0LjY1IDM3MS4wOUMxMDQuNTY4IDM3MS4xNTEgMTA0LjQ5IDM3MS4yMTggMTA0LjQxNiAzNzEuMjg3Qzk5LjY1NCAzNzQuOTMyIDg3LjYxMTQgMzg0LjgxMiA4Ni4xMjIxIDM4Ni4wMzVDODYuMDcwNSAzODYuMDc1IDg2LjAxOTMgMzg2LjExNiA4NS45Njk3IDM4Ni4xNkM4Mi40NTk4IDM4OS4yNCA3OS4wNTk3IDM5Mi40MTEgNzUuNzk5OCAzOTUuNjlDNzAuNTggNDAxLjAzIDY2LjAyMDEgNDA2LjUxIDYyLjk5MDIgNDExLjQ3QzYxLjMzMDIgNDE0LjI4IDYwLjI0MDYgNDE2LjMxIDU5LjYwMDYgNDE4LjQxQzU5LjEzMDYgNDE5Ljk0IDYwLjI1MDYgNDIxLjUyIDYxLjg1MDYgNDIxLjU3SDYxLjg3OTlMNjEuODkwNiA0MjEuNThDNzUuNzgwNSA0MjEuOCA4OS40NjAzIDQxNy4yNDkgMTAyLjQxIDQxMC4yN0MxMDIuNTUzIDQxMC4xOTEgMTAyLjY4NiA0MTAuMTAzIDEwMi44MDkgNDEwLjAwNkMxMDUuMTQ1IDQwOC41NiAxMTYuODk5IDQwMS4yNjQgMTIyLjYyIDM5Ny4yNEMxMjkuMTMgMzkyLjY2IDEzNS4xMiAzODcuNDMgMTQwLjg2IDM4Mi4zOEMxNTMuNTUgMzcxLjA3IDE2NS4xOSAzNTguNzkgMTc2LjQyIDM0NS45MkMxODcuMTQgMzMzLjI5IDE5Ny40MjEgMzIwLjMxIDIwNy40MzEgMzA3LjFDMjA3LjQyIDMwNy4xMDUgMjA3LjQwOSAzMDcuMTExIDIwNy4zOTggMzA3LjExN0MyMDcuNDA1IDMwNy4xMDggMjA3LjQxMyAzMDcuMDk5IDIwNy40MiAzMDcuMDlaIiBmaWxsPSIjMDAyYjVjIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMzA2LjYzIDBDMzQwLjkgNC43NDQ4N2UtMDYgMzc0LjE2IDYuNzIwMjQgNDA1LjQ2IDE5Ljk1MDJDNDA4LjcyIDIxLjMzMDIgNDExLjk0IDIyLjc4MDEgNDE1LjEzIDI0LjI5QzQxNi43MiAyNS4wNSA0MTguNDkgMjUuMzQwMSA0MjAuMjQgMjUuMTIwMUM0MjYuNzQgMjQuMjkwMSA0NDMuODIgMjIuMTU5OCA0NTcuMDcgMjEuMDQ5OEM0NTguNjYgMjAuOTA5OCA0NjAuMjIgMjAuNTEgNDYxLjY2IDE5LjgzMDFDNDYyLjM0IDE5LjUyMDEgNDYzLjAyIDE5LjE5OTYgNDYzLjcgMTguODg5NkM0NzMuNDEgMTQuNzE5NyA0ODMuNDEgMTEuMDkwMyA0OTMuNzUgOC4yODAyN0M1MDUuOTEgNS4xMzAyOCA1MjIuNyAzLjU3MDI0IDUzNC4xNiA5Ljc0MDIzQzU0OC45NiAxNy42MTAyIDU1MS41MyAzNy4zNTk4IDUzOS4yNCA0OC41MDk4QzUyOS44MiA1Ni45NDk4IDUxNi43IDU3Ljk4OTcgNTA1LjAxIDU2LjY3OTdDNDk4LjgyIDU2LjAyOTcgNDkyLjYxIDU1LjkzOTcgNDg2LjQgNTYuMTc5N0M0ODUuMzggNTYuMjE5NyA0ODQuMzcgNTYuNDUgNDgzLjQ0IDU2Ljg3OTlDNDgyLjgxIDU3LjE2OTkgNDgyLjE4IDU3LjQ3MDMgNDgxLjU2MSA1Ny43ODAzQzQ3OS42NDEgNTguNzAwMyA0NzcuNzUgNTkuNjgwMiA0NzUuODcgNjAuNzAwMkM0NzQuNTQgNjEuNDMwMyA0NzQuMzQxIDYzLjI0IDQ3NS40NzEgNjQuMjVDNDc5LjEzMSA2Ny41MTk5IDQ4Mi43MSA3MC44OSA0ODYuMiA3NC4zNzk5QzQ5My4zIDgxLjQ4OTkgNDk5Ljk0MSA4OC45NSA1MDYuMTAxIDk2Ljc1QzUwNi42NDEgOTcuNDI5OCA1MDcuNTEgOTcuNzYwMyA1MDguMzcgOTcuNjEwNEM1NDkuNCA5MC4zNTA0IDU5MS4zIDg4LjU4IDYzMy43OSA5NC43NUw2MzMuOCA5NC43MTk3QzYzNy45NSA5NS4yMjk3IDY0MC44OSA5OS4wMTAyIDY0MC4zOCAxMDMuMTZDNjM5Ljg4IDEwNy4yMiA2MzYuMjQgMTEwLjEzIDYzMi4yIDEwOS43N0M2MDYuODQgMTA3LjQ4IDU4MS40NSAxMDcuMTYgNTU2LjMgMTA5LjQ0QzU0NC45NiAxMTAuNDkgNTMzLjczIDExMi4wOCA1MjIuNjAxIDExNC4xM0M1MjAuOTUxIDExNC40MyA1MjAuMTIxIDExNi4zMiA1MjEuMDIxIDExNy43NEM1MzAuODggMTMzLjM2IDUzOC4xODEgMTQ5LjUgNTQwLjMxMSAxNTQuMzhDNTQwLjcgMTU1LjI3IDU0MS41OCAxNTUuODMgNTQyLjU1IDE1NS44QzU0OC42NSAxNTUuNTkgNTcxLjIyIDE1NS4xNCA1OTcuNyAxNTguOTRDNjAxLjU1IDE1OS40OSA2MDQuNTkgMTYyLjczIDYwNC41MyAxNjYuNjFDNjA0LjQ2IDE3MS4yNiA2MDAuMzkgMTc0LjY2IDU5NS45NCAxNzQuMTFDNTgwLjggMTcyLjIyIDU2NS41NiAxNzEuNjcgNTUwLjQgMTcyLjQ2QzU0OC44NCAxNzIuNTQgNTQ3LjggMTc0LjA5IDU0OC4yOCAxNzUuNThDNTUyLjE5IDE4Ny42NCA1NTUuMTcgMTk5Ljk1IDU1Ny4yMiAyMTIuNDZDNTU3LjQgMjEzLjU4IDU1OC4zNCAyMTQuNDEgNTU5LjQ3IDIxNC40NUM1NjcuNzYgMjE0Ljc3IDU3Ni4wNCAyMTUuNDUgNTg0LjIzIDIxNi40OUM1ODguMzkgMjE3IDU5MS4zNSAyMjAuNzcgNTkwLjg0IDIyNC45M0M1OTAuMzQgMjI5LjA1IDU4Ni42IDIzMS45OSA1ODIuNSAyMzEuNTVDNTc1LjcgMjMwLjk1IDU2OC45MSAyMzAuNTYgNTYyLjEzIDIzMC40M0M1NjAuNzIgMjMwLjQgNTU5LjYxIDIzMS42MSA1NTkuNzIgMjMzLjAxQzU2MC4yOSAyMzkuOTQgNTYwLjU4IDI0Ni42OCA1NjAuNTggMjUzLjkyQzU2MC41OCAyNjEuMTYgNTYwLjI3IDI2OC4zNiA1NTkuNjcgMjc1LjVDNTU5LjU2IDI3Ni44MyA1NjAuNTUgMjc3Ljk5IDU2MS44OCAyNzguMDhDNTY1LjE1IDI3OC4zIDU2OC4wMiAyODAuNTIgNTY4LjgyIDI4My43QzU3MC4xOCAyODkuMDkgNTY2LjA2IDI5My43IDU2MS4wOCAyOTMuNTFINTYwLjgxMUw1NTkuNjIgMjkzLjQ3QzU1OC40MiAyOTMuNDIgNTU3LjM4IDI5NC4yOCA1NTcuMTkgMjk1LjQ2QzU1My45NyAzMTUuMTEgNTQ4LjQzIDMzNC4yOSA1NDAuNjEgMzUyLjc4QzUyNy44MSAzODMuMDIgNTA5LjUxIDQxMC4xNyA0ODYuMTkgNDMzLjQ5QzQ2Mi44OCA0NTYuODEgNDM1LjcyIDQ3NS4xMiA0MDUuNDggNDg3LjkxQzM3NC4xNiA1MDEuMTUgMzQwLjkgNTA3Ljg3IDMwNi42MyA1MDcuODdDMjcyLjM2IDUwNy44NyAyMzkuMSA1MDEuMTYgMjA3Ljc4IDQ4Ny45MUMxODUuMSA0NzguMzIgMTY0LjE4IDQ2NS42MiAxNDUuMjkgNDUwLjA0QzE0My44NyA0NDguODYgMTQxLjg0IDQ0OC43OSAxNDAuMzMgNDQ5Ljg2QzExNi43NCA0NjYuNjMgOTAuNzM5OCA0NzguMTEgNjIuMjA5OSA0NzguODlDMzcuOTgwMiA0NzkuODIgMTMuNTIwNCA0NjguNzIgNC4xMTAzMyA0NDQuOUMtMi4xMjk2NyA0MjkuODkgLTAuNzQ5OTAxIDQxMS42NCA0Ljg3MDEgMzk3LjM5QzE0LjUyMDEgMzczLjIgMzYuMDkwMyAzNTEuMiA2Mi4wNCAzMzEuOTRDNjMuNDIgMzMwLjkyIDY0LjAwOTcgMzI5LjE0IDYzLjUwOTcgMzI3LjQ5QzU2LjMyOTggMzAzLjc3IDUyLjY5MDUgMjc5LjEzIDUyLjY5MDQgMjUzLjk0QzUyLjY5MDQgMjE5LjY3IDU5LjQwMDQgMTg2LjQxIDcyLjY1MDQgMTU1LjA5Qzg1LjQ1MDQgMTI0Ljg1IDEwMy43NSA5Ny42OTk4IDEyNy4wNyA3NC4zNzk5QzE1MC4zOCA1MS4wNTk5IDE3Ny41NCAzMi43NDk5IDIwNy43OCAxOS45NkMyMzkuMSA2LjcyMDAzIDI3Mi4zNiA0LjU1MDEyZS0wNSAzMDYuNjMgMFpNNTI5LjUxIDE3Ni4zNEM1MjkuMTMgMTc1LjI2IDUyOC4wNCAxNzQuNiA1MjYuOTEgMTc0Ljc2QzQ4MC40IDE4MS40MiA0MzYuMzIgMTk5Ljg2IDM5My4wOCAyMTcuOTNDMzY0Ljg4IDIyOS40MSAzMzYuOTcgMjQxLjY3IDMwOS40IDI1NC42NkMzMDcuNjQgMjU1LjQ5IDMwNi4xMyAyNTYuNzUgMzA0Ljk5IDI1OC4zM0MyODEuMDcgMjkxLjQ5IDI1Ni44MiAzMjQuNDggMjMxLjIzIDM1Ni4zN0MyMTAuODQgMzgxLjM5IDE4Ny4wOCA0MTAuOCAxNTkuNzQgNDM0LjU0QzE1OC40OCA0MzUuNjMgMTU4LjUgNDM3LjYgMTU5LjggNDM4LjY0QzIwMC4xIDQ3MC43MSAyNTEuMTIgNDg5Ljg5IDMwNi42MyA0ODkuODlMMzA2LjY2IDQ4OS44OEMzOTkuOTIgNDg5Ljg4IDQ4MC41NCA0MzUuNzUgNTE4Ljg0IDM1Ny4yMUM1MTkuNjMgMzU1LjYxIDUxOC40IDM1My43NSA1MTYuNjIgMzUzLjgxQzUwOS44OSAzNTQuMDMgNTAyLjkyIDM1NC40MSA0OTYuNTMgMzU0LjkzQzQ5MS4zNSAzNTUuMjIgNDgzLjQ0IDM1Ni4yMyA0NzguMjEgMzU2LjgyTDQ2OS4xNSAzNTguMjZDNDYwLjQ4IDM1OS42MyA0NTAuODIgMzYxLjg1IDQ0Mi4zIDM2NC4xM0M0MTIuNjUgMzcyLjA0IDM4My41OCAzODQuNDggMzU1LjU5IDM5Ny4wMUMzMjEuMzYgNDEyLjY2IDI4Ny42OSA0MjkuNDMgMjU0LjAyIDQ0Ni4zN0MyNDcuNzcxIDQ0OS41IDI0MC4xNiA0NDYuOTggMjM3LjAzIDQ0MC43M0MyMzMuODIgNDM0LjM2MSAyMzYuNTYgNDI2LjU0IDI0My4wNSA0MjMuNTZDMjk3LjgzIDM5OC42NSAzNTIuMzIgMzcyLjM5IDQwOS44NiAzNTMuOTdDNDE1LjE1IDM1Mi4yIDQyMi45NyAzNTAuMDQgNDI4LjQ0IDM0OC42MUM0MzEuMTkgMzQ3Ljg4IDQzNS4wODEgMzQ2LjgyIDQzNy44NTEgMzQ2LjI4QzQ2Mi44MSAzNDAuMzEgNDg5LjA5IDMzNy45NiA1MTQuNzIgMzM4QzUxNy45IDMzNy45MyA1MjEuNyAzMzcuOTkgNTI1LjQ0IDMzOC4wNkM1MjYuNDUgMzM4LjA2OSA1MjcuMzcgMzM3LjQ2IDUyNy43MiAzMzYuNTFDNTMyLjYgMzIzLjQ0IDUzNi4zNiAzMDkuODMgNTM4Ljg3IDI5NS43OUM1MzkuMTMgMjk0LjMyIDUzNy45OCAyOTIuOTkgNTM2LjQ5IDI5M0M1MjguOTEgMjkzLjA3IDUyMC44OSAyOTMuNCA1MTMuNjIgMjk0LjExQzUxMC45MSAyOTQuMzYgNTA2LjkxIDI5NC42MyA1MDQuMjcgMjk1LjA0QzQ3Mi45ODEgMjk4Ljc4IDQ0Mi41NCAzMDguMSA0MTMuMDYxIDMxOS4wNUMzNjUuMjMxIDMzNy4xNyAzMTguODIgMzU5LjYgMjcyLjc2IDM4Mi4wNUMyNjYuNDMgMzg1LjEzIDI1OC44IDM4Mi41IDI1NS43MSAzNzYuMTdDMjUyLjU1IDM2OS43MSAyNTUuNCAzNjEuODcxIDI2MS45NiAzNTguOTRDMzA5LjQgMzM3LjY5IDM1Ni44MzEgMzE2LjYzIDQwNi4xODEgMjk5Ljc1QzQzMi43NiAyOTAuODcgNDU5Ljc4IDI4My4yOCA0ODcuNjMgMjc5LjQ2QzQ5MC45NyAyNzguODggNDk5LjAzIDI3OC4xOSA1MDIuNDggMjc3Ljc5QzUwMy42OTEgMjc3LjY1IDUwNi4yMSAyNzcuNDQgNTA3LjQ0IDI3Ny40QzUxNS4xNiAyNzYuODUgNTI0LjUxIDI3Ni42MSA1MzIuMjkgMjc2LjYzQzUzNC41MyAyNzYuNjYgNTM2Ljg2IDI3Ni43MyA1MzkuMiAyNzYuODFDNTQwLjQ2IDI3Ni44NSA1NDEuNTUgMjc1LjkgNTQxLjY2IDI3NC42NEM1NDIuMjYgMjY3LjgyIDU0Mi41NyAyNjAuOSA1NDIuNTcgMjUzLjk0QzU0Mi41NyAyNDYuOTggNTQyLjI2IDI0MC4xIDU0MS42NyAyMzMuMjlDNTQxLjU2IDIzMS45OCA1NDAuNCAyMzEuMDIgNTM5LjA5IDIzMS4xM0M1MzYuMjggMjMxLjM3IDUzMy40MyAyMzEuNjQgNTMwLjc2IDIzMS44NUM1MzAuNzIgMjMxLjg1IDUzMC42MzIgMjMxLjg2IDUzMC42MyAyMzEuODZMNTI2LjAyMSAyMzIuNTFDNTE4Ljc1MSAyMzMuMzggNTA5Ljk1IDIzNS4wOCA1MDIuNzQgMjM2LjUyQzQ5OS44NyAyMzcuMjEgNDkxLjg2IDIzOS4xMiA0ODguODcgMjM5LjgzQzQ0NS4zNyAyNTEuNCA0MDMuODEgMjY4LjYyIDM2Mi4zOCAyODYuMjhDMzM4LjU4IDI5Ni40MyAzMjIuNDQgMzAzLjcxIDI5OC43NyAzMTQuMzNDMjkyLjM1IDMxNy4yMiAyODQuODExIDMxNC4zNSAyODEuOTMxIDMwNy45M0MyNzguOTcxIDMwMS4zOCAyODIuMDcxIDI5My42MyAyODguNzIxIDI5MC45MkMzNDMuMTIgMjY4Ljc0IDM4OS45NSAyNDkuNTIgNDQ2LjI1IDIzMi4xOEM0NTguNjcgMjI4LjM4IDQ3MS45MyAyMjQuODggNDg0LjU4IDIyMS45NUM0OTAuMjEgMjIwLjg4IDQ5OC41OCAyMTguOTMgNTA0LjIgMjE4LjE3QzUxMiAyMTYuOCA1MjEuMjYgMjE1Ljc3IDUyOS4wOCAyMTVDNTMxLjU3IDIxNC44MSA1MzQuMDYxIDIxNC42NyA1MzYuNTYxIDIxNC41NkM1MzggMjE0LjQ5OSA1MzkuMDcxIDIxMy4xODkgNTM4LjgxMSAyMTEuNzdDNTM2LjYxMSAxOTkuNjEgNTMzLjQ5IDE4Ny43NyA1MjkuNTEgMTc2LjM0Wk01MTQuMzUgMTguNDEwMkM1MDYuNjYgMTguNDgwMiA0OTkuMDQgMjAuNjUwNCA0OTEuOTUgMjMuMzYwNEw0ODAuMDQgMjguMDE5NUM0NzYuMzcgMjkuMzc5NSA0NzIuNzggMzAuODY5OCA0NjkuMjQgMzIuNDY5N0M0NjguMzEgMzIuODg5NyA0NjcuMzMgMzMuMTU5OCA0NjYuMzEgMzMuMjU5OEM0MjQuOSAzNy4xODk4IDM4My44NjkgNDQuMTc5OSAzNDQuMTQgNTcuMDQ5OEMzMDYgNjkuNTA5OCAyNTguMiA4OS42Nzk5IDIzOC40NSAxMjYuOTc5QzIzMS4yOSAxNDAuNTY5IDIyOS41OSAxNTcuMDYgMjM0LjM2IDE3MS45MkMyMzkgMTg3LjAzIDI1Mi41OCAyMDAuODMgMjY5LjI1IDIwMC42N0MyNzQuNzIgMjAwLjY4IDI3Ny45MyAxOTMuOTk5IDI3NC40IDE4OS43MjlDMjcyLjk0IDE4Ny44MiAyNzEuMTEgMTg1Ljc2IDI2OS41IDE4My44NkMyNjIuODkgMTc1Ljc1IDI2MS4wNSAxNjYuNzMgMjYwLjc3IDE1Ni4wMkMyNTkuMzAxIDEyMC44OSAzMjIuNjUgODcuODUgMzUxLjA4IDc1LjU4MDFDMzc2LjE5IDY0LjgzMDEgNDA4Ljg4IDU0LjM1OTcgNDQxLjA3IDQ4LjQyOTdDNDIyLjU2IDYwLjk2OTYgNDA1LjgzIDc2LjI1OTkgMzkwLjAyIDkxLjgzOThDMzQ1LjMgMTM2LjY2IDMwOC4zOSAxODcuODkgMjcyLjQxIDIzOS42N0MyNzEuNjQgMjQwLjc3IDI3MC41NiAyNDEuNjIgMjY5LjMxIDI0Mi4xQzI1Ny41MSAyNDYuNjYgMjQ1Ljc0OSAyNTEuMzUgMjM0LjA2IDI1Ni4yMUMyMDQuMjcgMjY4LjU3IDE3NC44NCAyODEuNzUgMTQ3IDI5OC4xN0MxMTEuODggMzE5LjI5IDc2LjA3MDQgMzM5Ljc3IDQ1LjE5MDQgMzY3LjMyQzMxLjc2MDQgMzc5Ljc4IDE4LjA4MDUgMzk1LjY0IDE0LjczMDUgNDE0LjdDMTEuOTYwNSA0MjkuODkgMTYuOTUgNDQ3LjA4IDMwLjAwOTcgNDU2LjI2QzUxLjc4OTcgNDcxLjgyIDg1Ljc5MDEgNDYzLjkzIDEwNy45MSA0NTMuMDFDMTU3LjIxIDQyOC4xNyAxOTcuNCAzNzUuNjEgMjMxLjQyIDMzMy4xOEMyNTEuNTcgMzA3LjQ3IDI3MS41MiAyODEuMDUgMjkwLjkzIDI1NC41MUMyOTEuNTkgMjUzLjYxIDI5Mi40NiAyNTIuODkgMjkzLjQ2IDI1Mi40MUMzMDUuNDIgMjQ2LjY3IDMxNy40NCAyNDEuMDUgMzI5LjUyIDIzNS41OEMzNTguNDQgMjIyLjI1IDM4Ny42IDIwOS4zNCA0MTcuMSAxOTcuMDRDNDE3LjY2IDE5Ni44MSA0MTcuOTkgMTk2LjIgNDE3Ljg0IDE5NS41OUM0MTcuNjggMTk0LjkyIDQxNyAxOTQuNSA0MTYuMzMgMTk0LjY2QzQwMC43NCAxOTguNDIgMzg1LjMgMjAyLjc3IDM2OS45NSAyMDcuNEMzNTAuMTUgMjEzLjM5IDMzMC41MiAyMTkuODUgMzExLjAzIDIyNi43MUMzMTMuMTggMjIzLjcgMzE1LjM0IDIyMC42ODkgMzE3LjQ3IDIxNy42ODlDMzQ1LjE3IDE3OC45OCAzNzEuOTQgMTM5LjkxIDQwMy4xNCAxMDQuMTVDNDIzLjg0IDgwLjkwMDUgNDQ3LjA3IDU4LjEyOTcgNDc1LjMxIDQ0LjYzOTZDNDc2LjM5IDQ0LjExOTYgNDc3LjU4IDQzLjgyOTggNDc4Ljc4IDQzLjc1OThDNDg4Ljc2IDQzLjIxOTggNDk4LjM0IDQzLjM0OTggNTA3LjI0IDQ0LjI5OThDNTEyLjczIDQ0Ljg3OTggNTE4LjI1IDQ0Ljc3MDIgNTIzLjY4IDQzLjExMDRDNTI2LjgzIDQyLjE1MDQgNTMwLjU3IDQwLjE2OTggNTMyLjYxIDM3LjAwOThDNTM2Ljc5IDMwLjg4OTggNTMzLjU2IDIzLjA1OTggNTI3LjE0IDIwLjM3OTlMNTI3LjEyIDIwLjM4OTZDNTIyLjQ4IDE4LjQzOTcgNTE4LjgzIDE4LjQzMDIgNTE0LjM1IDE4LjQxMDJaTTMwOC4xOSAxOEMxODAuMTIgMTcuMTcgNzIuMTcwMiAxMjMuMTIgNzAuNzAwMiAyNTEuMTlDNzAuNDUwMiAyNzMuNjUgNzMuMzQwMyAyOTUuNCA3OC45NTAyIDMxNi4wMkM3OS40MjAxIDMxNy43NTkgODEuNDU5NyAzMTguNTEgODIuOTY5NyAzMTcuNTRDMTE2LjA5IDI5Ni4yNyAxNTIuNjcgMjc5LjExIDE3OS44NiAyNjdDMjA0LjkxIDI1Ni4wNyAyMzAuMjEgMjQ2LjI0IDI1NS42NSAyMzYuODdDMjU3LjYyIDIzNi4xNCAyNTkuMzIxIDIzNC44MyAyNjAuNTIgMjMzLjExQzI2NC43OCAyMjcuMDIgMjY5LjAzIDIyMC45MyAyNzMuMyAyMTQuODRDMjcxLjA2IDIxNS4wNiAyNjguNjQgMjE0Ljk2IDI2Ni4wNjEgMjE0LjQ3QzI0MS42NDEgMjEyLjc1IDIyMy4zMzEgMTkxLjg0IDIxOC45MzEgMTY4Ljg3QzIxMS42MjEgMTM0Ljg4IDIzMC43OSAxMDQuNyAyNTUuOTggODQuOTUwMkMyOTIuMDMgNTYuOTUwMiAzMzkuNzYxIDQxLjMzIDM4NS41NjEgMzEuNTRDMzYxLjM0MSAyMi45NDAxIDMzNS4zMSAxOC4xOCAzMDguMTkgMThaTTUwMS4wNjEgMTIwLjI2QzUwMC41MDEgMTE5LjQ1IDQ5OS40OCAxMTkuMDcgNDk4LjUyIDExOS4zQzQ1NS41ODEgMTI5Ljc3IDQxNC4xOCAxNDYuNTggMzc0LjE2IDE2NS43NkMzNzEuODcgMTY2Ljg2IDM2OS44OSAxNjguNSAzNjguMzggMTcwLjU1QzM1OS43NSAxODIuMjggMzUxLjE4IDE5NC4wOCAzNDIuNjUgMjA1LjkzQzM2NC43MiAxOTguMjIgMzg2Ljc4MSAxOTAuNzQgNDA5LjEwMSAxODMuNzJDNDQ0LjczIDE3Mi4zMSA0ODEuMjUxIDE2MS43NCA1MTguNjEgMTU3LjU3QzUyMC4yMyAxNTcuMzkgNTIxLjIxIDE1NS42OSA1MjAuNTIxIDE1NC4yMkM1MTQuOTcxIDE0Mi4zMiA1MDguNDQgMTMwLjk3IDUwMS4wNjEgMTIwLjI2Wk0zODMuNjYgNzcuOTZDMzU3LjE4IDg3LjI2OTkgMzMxLjg2IDk5LjMwMDIgMzA5Ljk0IDExMy45NUMyOTcuMjEgMTIyLjg4IDI4Mi4xMyAxMzQuMjggMjc2LjE5IDE0OC4zN0MyNzQuNTggMTUyLjI4IDI3NC4xNzEgMTU1LjMzIDI3NC4yMjEgMTU5LjE1QzI3NC4yMjEgMTcyLjU2IDI4OS45NSAxODIuMzMgMjkxLjM4IDE4OS4zMkMzMTYuMzIgMTU0LjYxIDM0Mi4zOSAxMjAuNjkgMzcyLjIzIDg5LjYxMDRDMzc1Ljk3IDg1LjcxMDQgMzc5Ljc4IDgxLjgwOTkgMzgzLjY2IDc3Ljk2Wk00NTguODQgNzMuNjc5N0M0NTguMDYgNzMuMDIwMSA0NTYuOTIgNzIuOTg5OSA0NTYuMTEgNzMuNTk5NkM0NTEuNCA3Ny4xNTk2IDQ0Ni44MyA4MC45NTA0IDQ0Mi40MSA4NC44NjA0QzQyNy42OCA5OC4wNjAyIDQxNC4xMiAxMTIuODMgNDAxLjI3IDEyOC4yN0M0MjguMDggMTE3Ljk1IDQ1NS40MjEgMTA5LjE5IDQ4My4xODEgMTAyLjc2VjEwMi43N0M0ODQuOTMgMTAyLjM1OSA0ODUuNjQgMTAwLjI1IDQ4NC40NiA5OC45MDA0QzQ3Ni41NyA4OS44NjA0IDQ2OC4wMSA4MS40Mjk3IDQ1OC44NCA3My42Nzk3WiIgZmlsbD0iIzAwMmI1YyIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzYxXzIxIj4KPHJlY3Qgd2lkdGg9IjY0MC40MyIgaGVpZ2h0PSI1MDcuODkiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==") center/min(86vw,94vh) no-repeat}
-header{background:#fff;border-bottom:1px solid var(--line);padding:16px 20px}
-header h1{font-size:18px;margin:0}
+body::before{content:"";position:fixed;inset:70px 0 10px;z-index:-1;pointer-events:none;opacity:.07;background:var(--logo) center/min(86vw,94vh) no-repeat}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px}
+header h1{font-size:18px;margin:0;display:flex;align-items:center;gap:10px}
+header h1::before{content:"";flex:none;width:44px;height:35px;background:var(--logo) center/contain no-repeat}
 main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
 h1,h2,.verdict{font-family:Poppins,system-ui,sans-serif;font-weight:600;line-height:1.25}
 h2{font-size:20px;margin:0 0 8px}p{margin:6px 0;max-width:75ch}
@@ -31,6 +32,7 @@ button:disabled{opacity:.45;cursor:default}
 .big{font-size:20px;min-height:54px;padding:10px 30px}
 .tips{margin:14px 0;padding-left:20px;max-width:75ch}.tips li{margin:4px 0}
 #music{overflow-x:auto;margin-top:8px}#music svg{display:block;width:100%;min-width:600px;height:auto}
+#ci{text-align:center;font-size:20px;line-height:28px;min-height:28px;margin-top:10px;color:#c0c6d0}#ci span{margin:0 9px}#ci .on{color:var(--accent);font-weight:700}#ci .past{color:#98a2b3}#ci .sep{color:var(--line);margin:0 4px}#deck[hidden]{display:none}
 #deck{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;min-height:64px;margin-top:10px}
 #count{font-size:46px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);min-width:3.2ch}
 #say{font-size:20px;font-weight:600;flex:1 1 260px;margin:0}
@@ -70,7 +72,8 @@ audio{display:block;width:min(100%,520px);margin:6px 0}
 <section class="card" id="stage" hidden>
   <p id="what" class="lab"></p>
   <div id="music"></div>
-  <p class="legend" id="legend" hidden><span><b class="bad">Above:</b> the note I heard instead</span><span><b class="bad">–</b> missed</span><span><b class="bad">+</b> extra note</span><span><b style="color:var(--warn)">Below: ←</b> early</span><span><b style="color:var(--warn)">→</b> late</span><span><b style="color:var(--warn)">short, long</b> wrong length</span><span><b style="color:var(--warn)">x2</b> tongued twice</span></p>
+  <p class="legend" id="legend" hidden><span><b class="bad">Above:</b> the note I heard instead</span><span><b class="bad">–</b> missed</span><span><b class="bad">+</b> extra note</span><span><b style="color:var(--warn)">Below: ←</b> early</span><span><b style="color:var(--warn)">→</b> late</span><span><b style="color:var(--warn);opacity:.6">Faded note:</b> where you played it</span><span><b style="color:var(--warn)">held 2, not 3</b> wrong number of counts</span><span><b style="color:var(--warn)">x2</b> tongued twice</span></p>
+  <div id="ci" aria-hidden="true"></div>
   <div id="deck"><span id="count" aria-hidden="true"></span><p id="say" role="status"></p><div id="meter" aria-hidden="true"><i></i></div><button id="early" type="button">I’m ready</button><button id="stop" type="button" class="secondary">Stop</button></div>
 </section>
 <section class="card" id="result" hidden>
@@ -92,6 +95,7 @@ audio{display:block;width:min(100%,520px);margin:6px 0}
 const SET = {
   onTime: 0.10,        // a note counts as on time within this many seconds (less for very short notes)
   maxDelay: 0.15,      // steady lateness up to this many seconds is treated as the Chromebook's delay
+  blip: 0.12,          // a wrong pitch this short (seconds) that leads straight into the right note is ignored
   study: 30,           // seconds to look over the line
   louder: 2.5          // a dynamic change counts when it is at least this many decibels
 };
@@ -165,45 +169,83 @@ function rhythmOk(bars, level, sig) {
 
 /* ---------------------------- melody ---------------------------------- */
 // Tries many tunes for one rhythm and keeps the one with the best shape.
-function writeMelody(slots, inst, level, key, R) {
+// Simple progressions, one chord to a measure. Every line opens on I, pauses on V at the end of a phrase, and closes V to I.
+const OPEN = ['I IV I V', 'I I IV V', 'I V I V', 'I vi IV V', 'I IV ii V', 'I vi ii V'], MIDDLE = ['IV I ii V', 'vi IV I V', 'I IV ii V', 'V I IV V'], CLOSE = ['I IV V I', 'I ii V I', 'IV I V I', 'vi IV V I', 'vi ii V I', 'I vi V I'];
+function progression(measures, R) { const pick = a => a[Math.floor(R() * a.length)]; return [pick(OPEN), ...(measures > 8 ? [pick(MIDDLE)] : []), pick(CLOSE)].join(' ').split(' '); }
+function writeMelody(slots, inst, level, key, R, least = 5) {
   const fifth = FIFTHS[key], [lo, hi] = inst[3][level - 1].split(' ').map(midiName), tonic = LET.indexOf(key[0]), P = new Set();
   for (let d = 7; d < 56; d++) { const m = midiOf(d, accIn(d % 7, fifth)); if (m >= lo && m <= hi) P.add(d); }
-  const deg = d => ((d - tonic) % 7 + 7) % 7 + 1, N = slots.length, few = level < 3 || inst[6] === 'few', all = [...P], starts = all.filter(d => [1, 3, 5].includes(deg(d)));
+  const deg = d => ((d - tonic) % 7 + 7) % 7 + 1, N = slots.length, few = level < 3 || inst[6] === 'few', all = [...P], starts = all.filter(d => deg(d) === 1)      // every line begins on do
+ ;
+  const plan = progression(slots[N - 1].bar + 1, R);
   let best = null, found = 0;
-  for (let k = 0; k < 1500 && found < 90; k++) {
-    const t = tryMelody(slots, P, deg, starts, level, few, R); if (!t) continue; found++;
-    const v = shape(t, slots, deg, all) + R() * 0.6; if (!best || v > best.v) best = { v, t };
+  for (let k = 0; k < 4000 && found < 90; k++) {
+    const t = tryMelody(slots, P, deg, starts, level, few, R, plan); if (!t) continue; found++;
+    const v = shape(t, slots, deg, all, plan) + R() * 0.6; if (!best || v > best.v) best = { v, t };
   }
-  return best && found >= 5 && best.v > 5 ? best.t.map(d => ({ d, a: accIn(d % 7, fifth) })) : null;
+  return best && found >= 5 && best.v > least && (all.length < 7 || level < 2 && least < 5 || !meander(best.t)) ? { plan, line: best.t.map(d => ({ d, a: accIn(d % 7, fifth) })) } : null;
 }
-function tryMelody(slots, P, deg, starts, level, few, R) {
+function tryMelody(slots, P, deg, starts, level, few, R, plan) {
   const N = slots.length, spots = slots.map((s, i) => i).filter(i => i > 0 && i < N - 1 && slots[i - 1].dur >= 12 && !slots[i].inside && slots[i].copy === undefined), skips = {};
   const most = level === 1 ? 0 : few ? 2 : 4, want = level === 1 ? 0 : few ? 1 + Math.floor(R() * 2) : 2 + Math.floor(R() * 2);
   for (let k = 0; k < want && spots.length; k++) { const i = spots.splice(Math.floor(R() * spots.length), 1)[0]; if (!skips[i - 1] && !skips[i + 1]) skips[i] = !few && R() < 0.4 ? 3 : 2; }
-  const out = [starts[Math.floor(R() * starts.length)]]; let dir = R() < 0.65 ? 1 : -1, same = 0, used = 0;
-  for (let i = 1; i < N; i++) {
+  const out = [starts[Math.floor(R() * starts.length)]], fits = (d, i) => CHORD[plan[slots[i].bar]].includes(deg(d)); let dir = R() < 0.65 ? 1 : -1, same = 0, used = 0;
+  const add = (i, free) => {
     const at = out[i - 1], s = slots[i]; let next;
-    if (s.copy !== undefined) { const step = out[s.copy] - out[s.copy - 1]; next = at + step; if (step) dir = Math.sign(step); same = step ? 0 : same + 1; if (Math.abs(step) > 1) { used++; dir = -dir; } }      // the same shape as the measure it echoes, from a new starting note
+    if (s.copy !== undefined && !free) { const step = out[s.copy] - out[s.copy - 1]; next = at + step; if (step) dir = Math.sign(step); same = step ? 0 : same + 1; if (Math.abs(step) > 1) { used++; dir = -dir; } }      // the same shape as the measure it echoes, from a new starting note
     else if (skips[i]) {
-      const o = [1, -1].map(q => at + q * skips[i]).filter(d => P.has(d) && !(skips[i] === 3 && [4, 7].includes(deg(d)) && [4, 7].includes(deg(at)))); if (!o.length) return null;
+      const o = [1, -1].map(q => at + q * skips[i]).filter(d => P.has(d) && !(skips[i] === 3 && [4, 7].includes(deg(d)) && [4, 7].includes(deg(at)))); if (!o.length) return false;
       next = o[Math.floor(R() * o.length)]; dir = next > at ? -1 : 1; same = 0; used++;          // turn back after a skip
     } else if (!s.quick && !skips[i - 1] && same < 1 && i < N - 1 && R() < 0.1) { next = at; same++; }
     else { if (!skips[i - 1] && R() < (s.inside ? 0.08 : 0.2)) dir = -dir; if (!P.has(at + dir)) dir = -dir; next = at + dir; same = 0; }
-    if (!P.has(next)) return null; out.push(next);
+    // The leading tone resolves up, unless it is only passing down from the key note.
+    if (deg(at) === 7 && next !== at + 1 && !(i > 1 && out[i - 2] === at + 1 && next === at - 1 && slots[i - 1].dur <= 12 && slots[i - 1].t >= 24)) { if (Math.abs(next - at) > 1) used--; next = at + 1; dir = 1; same = 0; }
+    if (deg(next) === 7 && !P.has(next + 1)) { next = at - 1; dir = -1; same = 0; }
+    // Downbeats and long notes belong to the measure's chord. The rest are free to pass between them.
+    if (!P.has(next) || (s.pos === 0 || s.dur >= 24) && !fits(next, i)) return false;
+    if (s.phraseEnd && i < N - 1 && ![2, 3, 5].includes(deg(next))) return false;
+    out.push(next); return true;
+  };
+  // One measure at a time. A measure that doesn't work out is tried again before giving up on the line.
+  for (let i = 1; i < N;) {
+    let end = i; while (end < N && slots[end].bar === slots[i].bar) end++;
+    const was = [out.length, dir, same, used]; let ok = false;
+    for (let k = 0; k < 14 && !ok; k++) {
+      ok = true; for (let q = i; q < end && ok; q++) ok = add(q, k > 6);      // an echo that can't fit its chord is written fresh
+     
+      if (ok && slots[i].bar === 0) ok = opens(out, slots, deg);
+      if (ok && used > most) ok = false;
+      if (!ok) { out.length = was[0]; [, dir, same, used] = was; if (R() < 0.5) dir = -dir; }
+    }
+    if (!ok) return null; i = end;
   }
-  if (level > 1 && used < 1 || used > most || deg(out[N - 1]) !== 1 || Math.abs(out[N - 1] - out[N - 2]) !== 1) return null;      // ends on the key note, by step
-  for (let i = 0; i < N - 1; i++) if (slots[i].phraseEnd && ![2, 3, 5, 7].includes(deg(out[i]))) return null;
-  return out;
+  const leaps = out.slice(1).map((d, i) => Math.abs(d - out[i])).filter(v => v > 1);
+  if (level > 1 && !leaps.length || leaps.length > most || leaps.some(v => v > (few ? 2 : 3)) || deg(out[N - 1]) !== 1 || Math.abs(out[N - 1] - out[N - 2]) !== 1) return null;      // ends on the key note, by step
+  return tonal(out, slots, deg) ? out : null;
+}
+// The ear has to know the key right away: every line begins on do, and the opening measure leans on 1, 3 and 5.
+// The leading tone goes up to the key note unless it is passing down from it, and is never held on the way down.
+function tonal(t, slots, deg) {
+  return t.every((d, i) => deg(d) !== 7 || t[i + 1] === d + 1 || (i > 0 && t[i - 1] === d + 1 && t[i + 1] === d - 1 && slots[i].dur <= 12 && slots[i].t >= 24));
+}
+function opens(t, slots, deg) {
+  let home = 0, all = 0; t.forEach((d, i) => { const s = slots[i], w = s.dur * (s.pos === 0 ? 2 : s.inside ? 0.4 : 1); all += w; if ([1, 3, 5].includes(deg(d))) home += w; });
+  return home >= 0.6 * all;
+}
+function meander(t) {
+  let c = 0; for (let i = 0; i + 4 < t.length; i++) if (t[i] === t[i + 2] && t[i] === t[i + 4] && t[i + 1] === t[i + 3] && t[i] !== t[i + 1]) c += 2;      // rocking between two notes
+  for (let i = 0; i + 9 < t.length; i++) { const w = t.slice(i, i + 10); if (new Set(w).size < 5 || Math.max(...w) - Math.min(...w) < 4 || w.some(d => w.filter(q => q === d).length > 3)) c++; }
+  return c;
 }
 // How much a tune sounds like a tune. Higher is better.
-const CHORD = { I: [1, 3, 5], IV: [4, 6, 1], V: [5, 7, 2, 4] };
-function shape(t, slots, deg, all) {
+const CHORD = { I: [1, 3, 5], ii: [2, 4, 6], IV: [4, 6, 1], V: [5, 7, 2, 4], vi: [6, 1, 3] };
+function shape(t, slots, deg, all, plan) {
   const N = t.length, top = Math.max(...t), low = Math.min(...t), bars = []; let v = 0;
   slots.forEach((s, i) => { (bars[s.bar] = bars[s.bar] || []).push(i); });
-  // Each measure should outline a chord: home at the start, 5 before the end, home at the end.
+  // Each measure should outline its chord, mostly on the beats, and skips sound best inside one chord.
   let fit = 0; bars.forEach((ids, b) => {
-    const w = i => slots[i].dur * (slots[i].pos === 0 ? 2 : slots[i].inside ? 0.4 : 1), sum = ids.reduce((a, i) => a + w(i), 0), of = c => ids.reduce((a, i) => a + (CHORD[c].includes(deg(t[i])) ? w(i) : 0), 0) / sum;
-    fit += b === 0 || b === bars.length - 1 ? of('I') : b === bars.length - 2 ? Math.max(of('V'), of('IV') * 0.8) : Math.max(of('I'), of('IV'), of('V'));
+    const c = CHORD[plan[b]], w = i => slots[i].dur * (slots[i].pos === 0 ? 2 : slots[i].inside ? 0.4 : 1); fit += ids.reduce((a, i) => a + (c.includes(deg(t[i])) ? w(i) : 0), 0) / ids.reduce((a, i) => a + w(i), 0);
+    ids.forEach(i => { if (i && Math.abs(t[i] - t[i - 1]) > 1) v += c.includes(deg(t[i])) && c.includes(deg(t[i - 1])) ? 0.3 : -0.3; });
   });
   v += 5 * fit / bars.length;
   // One clear high point, after the opening and before the ending.
@@ -214,15 +256,20 @@ function shape(t, slots, deg, all) {
   // Uses a good share of the range, and doesn't circle the same few notes.
   const span = top - low, room = Math.max(...all) - Math.min(...all); v += span >= Math.min(7, room) ? 1.2 : span >= Math.min(5, room) ? 0.4 : -2;
   for (let i = 0; i + 7 < N; i++) if (new Set(t.slice(i, i + 8)).size < 4) v -= 0.8;
+  // Meandering: ten notes in a row that stay on four pitches, or keep coming back to one.
+  if (room >= 6) v -= (slots.length > 24 ? 1.5 : 1) * meander(t);
+  // Skips in both halves, so the second line isn't all steps.
+  const skip = (a, b) => { for (let i = Math.max(1, a); i < b; i++) if (Math.abs(t[i] - t[i - 1]) > 1) return 1; return 0; }, half = slots.findIndex(s => s.bar >= bars.length / 2); v += 0.6 * (skip(0, half) + skip(half, N));
   const first = bars.map(ids => t[ids[0]]); for (let b = 1; b < first.length; b++) if (first[b] === first[b - 1]) v -= 0.4;
-  // The first phrase leaves a question (2, 5 or 7) and phrases don't all stop on the same note.
-  const ends = slots.map((s, i) => i).filter(i => slots[i].phraseEnd); if ([2, 5, 7].includes(deg(t[ends[0]]))) v += 0.8;
+  // The first phrase leaves a question (2 or 5) and phrases don't all stop on the same note.
+  const ends = slots.map((s, i) => i).filter(i => slots[i].phraseEnd); if ([2, 5].includes(deg(t[ends[0]]))) v += 0.8;
   for (let i = 1; i < N; i++) if (deg(t[i - 1]) === 7 && slots[i - 1].dur >= 12 && t[i] < t[i - 1] && !(i > 1 && t[i - 2] > t[i - 1])) v -= 0.4;      // 7 wants to rise to 1
   return v;
 }
 // A brand-new line for this instrument and level. R is the random source.
 function makeLine(inst, level, R = Math.random) {
   const pick = a => a[Math.floor(R() * a.length)], key = pick(keysFor(inst, level)), sig = pick(metersFor(level));
+  const began = Date.now();      // on a slow Chromebook, settle for a plainer tune rather than keep the student waiting
   for (let t = 0; t < 4000; t++) {
     const bars = writeRhythm(level, sig, R);
     if (!rhythmOk(bars, level, sig)) continue;
@@ -232,9 +279,9 @@ function makeLine(inst, level, R = Math.random) {
     notes.forEach((n, i) => { n.phraseEnd = n.bar % 4 === 3 && (!notes[i + 1] || notes[i + 1].bar !== n.bar); n.i = i; });
     // Inside a repeated measure (or pair of measures), notes keep the shape of the original. The first note is free, so it can start higher or lower.
     notes.forEach((n, i) => { const from = bars.copy[n.bar], opens = !notes[i - 1] || notes[i - 1].bar !== n.bar; if (from === undefined || (opens && n.bar !== 5)) return; const m = notes.find(x => x.bar === from && x.pos === n.pos); if (m && m.i > 0) n.copy = m.i; });
-    const tune = writeMelody(notes, inst, level, key, R);
+    const tune = writeMelody(notes, inst, level, key, R, t < 200 && Date.now() - began < 600 ? 5 : t < 1200 ? 2 : -3);
     if (!tune) continue;
-    notes.forEach((n, i) => { Object.assign(n, tune[i]); n.i = i; n.midi = midiOf(n.d, n.a) + inst[2]; n.slur = false; });      // slur: joined to the next note
+    notes.forEach((n, i) => { Object.assign(n, tune.line[i]); n.i = i; n.midi = midiOf(n.d, n.a) + inst[2]; n.slur = false; });      // slur: joined to the next note
     const next = n => { const e = events[events.indexOf(n) + 1]; return e && !e.rest ? e : null; };
     let slurs = [];
     if (level === 3) {      // simple slurs, kept inside the measure
@@ -250,7 +297,7 @@ function makeLine(inst, level, R = Math.random) {
     }
     const dyn = [{ bar: 0, mark: 'mf' }];
     if (level === 3) { dyn[0].mark = pick(['p', 'mf', 'f']); for (let b = 4; b < bars.length; b += 4) dyn.push({ bar: b, mark: pick(['p', 'mf', 'f'].filter(m => m !== dyn[dyn.length - 1].mark)) }); }
-    return { inst, level, key, fifth: FIFTHS[key], concert: concertOf(inst, key), sig, tempo: inst[5][level - 1], bars: bars.length, barTicks: BARS[sig], ticks: abs, events, notes, slurs: slurs.sort((a, b) => a[0] - b[0]), dyn };
+    return { inst, level, key, plan: tune.plan, fifth: FIFTHS[key], concert: concertOf(inst, key), sig, tempo: inst[5][level - 1], bars: bars.length, barTicks: BARS[sig], ticks: abs, events, notes, slurs: slurs.sort((a, b) => a[0] - b[0]), dyn };
   }
   throw new Error('No line for ' + inst[0]);
 }
@@ -397,21 +444,34 @@ async function scoreTake(raw, rawRate, line, zero, onProgress) {
   let r = run(0), octave = 0;
   for (const s of [-12, 12]) { const q = run(s); if (q.hits > r.hits * 1.5 + 2) { r = q; octave = s; } }
   const { h, pair, delay } = r, piccolo = line.inst[0] === 'Flute' && octave === 12, used = new Set(pair.filter(j => j >= 0));
+  // A very short sound that runs straight into the right note is the attack or a valve change, not a note. It becomes part of the note it leads into.
+  const blip = k => k >= 0 && k + 1 < h.length && h[k].end - h[k].start <= SET.blip && h[k + 1].start - h[k].end < 0.05, gone = new Set(), lead = {};
+  notes.forEach((n, i) => {
+    let j = pair[i]; if (j < 0) return;
+    if (h[j].midi !== n.midi && blip(j) && !used.has(j + 1) && h[j + 1].midi === n.midi) { used.delete(j); used.add(j + 1); pair[i] = ++j; }
+    if (h[j].midi === n.midi) for (let k = j - 1; blip(k) && !used.has(k) && h[k].midi !== n.midi; k--) { gone.add(k); lead[j] = h[k].start; }
+    // The same thing when the attack was too short or unclear to name: the sound was already there, so the note began with it.
+    if (h[j].midi === n.midi && !(j in lead)) {
+      const g = h[j], from = Math.max(j ? h[j - 1].end : 0, g.start - SET.blip), full = middle(Array.from(env.slice(F0(g.start + 0.03), F0(Math.min(g.end, g.start + 0.15)) + 1))); let f = F0(g.start);
+      while (f > F0(from) && env[f - 1] > 0.4 * full) f--;
+      if (F0(g.start) - f >= 5) lead[j] = f * 0.005 - zero;
+    }
+  });
   const marks = notes.map((n, i) => {
     const j = pair[i]; if (j < 0) return { note: 'missed', time: 'missed' };
-    const g = h[j], d = g.start - delay - n.t * spt, before = i ? n.t - notes[i - 1].t : 99, after = i < notes.length - 1 ? notes[i + 1].t - n.t : 99, win = Math.min(SET.onTime, 0.4 * Math.min(before, after) * spt);
+    const g = h[j], own = g.start - delay - n.t * spt, early = j in lead ? lead[j] - delay - n.t * spt : own, d = Math.abs(early) < Math.abs(own) ? early : own, before = i ? n.t - notes[i - 1].t : 99, after = i < notes.length - 1 ? notes[i + 1].t - n.t : 99, win = Math.min(SET.onTime, 0.4 * Math.min(before, after) * spt);
     const m = { j, late: d, note: g.midi !== n.midi ? 'wrong' : octave && !piccolo ? 'octave' : 'right', heard: g.midi, time: Math.abs(d) <= win ? 'right' : d < 0 ? 'early' : 'late' };
     let end = g.end - delay, k = j + 1; const stop = i < notes.length - 1 ? pair.slice(i + 1).find(v => v >= 0) : undefined;
     while (k < h.length && !used.has(k) && (stop === undefined || k < stop) && h[k].midi === g.midi && h[k].start - h[k - 1].end < 0.2) { if (h[k].start - g.start > 0.3 * n.dur * spt && n.dur >= 12) m.again = true; end = h[k].end - delay; h[k].again = true; k++; }
     if (m.time === 'right') {
       const over = n.t * spt + n.dur * spt, e = line.events[line.events.indexOf(n) + 1];
       if (m.again) m.time = 'again';
-      else if (n.dur >= 24 && end < n.t * spt + 0.55 * n.dur * spt) m.time = 'short';
-      else if (e && e.rest && end > over + Math.max(0.15, 0.5 * e.dur * spt)) m.time = 'held';
+      else if (n.dur >= 24 && end < over - 0.6 * beat) { m.time = 'short'; m.held = Math.max(0.5, Math.round((end - n.t * spt) / beat * 2) / 2); }   // a breath of up to half a beat is fine
+      else if (e && e.rest && end > over + Math.max(0.15, 0.5 * e.dur * spt)) { m.time = 'held'; m.held = Math.max(n.dur / 12 + 0.5, Math.round((end - n.t * spt) / beat * 2) / 2); }
     }
     return m;
   });
-  const extras = h.map((g, j) => ({ ...g, j })).filter(g => !used.has(g.j) && !g.again && g.start - delay > -0.3 * beat).map(g => ({ t: (g.start - delay) / spt, midi: g.midi }));
+  const extras = h.map((g, j) => ({ ...g, j })).filter(g => !used.has(g.j) && !gone.has(g.j) && !g.again && g.start - delay > -0.3 * beat).map(g => ({ t: (g.start - delay) / spt, midi: g.midi }));
   const count = (k, v) => marks.filter(m => m[k] === v).length, right = count('note', 'right'), onTime = count('time', 'right');
   const out = { heard: true, marks, extras, octave: piccolo ? 0 : octave, delay: Math.round(delay * 1000), behind: Math.round(r.middle * 1000),
     notes: { right, wrong: count('note', 'wrong') + count('note', 'octave'), missed: count('note', 'missed'), extra: extras.length },
@@ -454,7 +514,12 @@ function clickHeard(x, rate, clicks) {
    ========================================================================= */
 const G = {g:'M376 415Q375 424 376 427Q378 430 382 434Q465 510 518 605Q570 700 572 815Q572 881 555 942Q538 1002 507 1048Q495 1066 480 1081Q464 1097 455 1098Q444 1097 425 1082Q406 1067 390 1050Q335 987 313 903Q291 819 292 739Q292 695 296 651Q301 607 306 575Q308 567 307 562Q306 558 297 551Q184 463 95 350Q5 237 0 87Q0 -48 90 -148Q180 -247 364 -252Q382 -252 400 -250Q418 -249 433 -246Q441 -244 444 -245Q447 -246 448 -255Q458 -307 466 -363Q474 -419 475 -456Q471 -563 418 -594Q365 -625 316 -622Q276 -621 256 -612Q236 -603 236 -593Q236 -588 243 -584Q251 -581 268 -576Q293 -570 313 -547Q334 -525 335 -482Q335 -440 310 -410Q285 -381 239 -380Q188 -381 160 -414Q132 -447 132 -495Q130 -548 170 -601Q211 -654 322 -658Q378 -661 446 -622Q513 -582 519 -458Q518 -413 509 -353Q499 -293 490 -244Q488 -236 491 -233Q493 -231 503 -227Q580 -196 625 -135Q670 -74 671 11Q670 110 606 180Q542 249 430 252Q411 251 407 254Q402 257 401 270ZM470 943Q495 943 512 923Q529 902 530 861Q527 778 473 710Q419 643 356 591Q351 586 348 588Q344 589 343 599Q340 619 339 643Q337 667 337 691Q340 809 381 876Q422 942 470 943ZM361 262Q364 249 361 245Q359 242 346 238Q279 214 241 162Q202 109 201 44Q202 -24 233 -70Q264 -115 316 -133Q322 -135 330 -137Q337 -139 343 -139Q349 -139 352 -136Q355 -133 355 -128Q355 -123 350 -120Q346 -117 340 -115Q308 -101 288 -72Q269 -43 268 -8Q269 35 295 66Q322 96 368 109Q380 112 383 111Q387 109 388 101L438 -197Q440 -205 437 -207Q435 -209 424 -211Q412 -213 398 -215Q383 -216 368 -216Q235 -214 158 -150Q82 -86 80 20Q78 64 95 123Q113 181 173 252Q218 301 254 334Q291 366 326 394Q333 400 336 399Q339 398 340 390ZM430 103Q428 112 430 115Q432 118 441 117Q503 110 545 66Q587 21 589 -46Q588 -94 563 -130Q538 -167 495 -188Q486 -193 483 -192Q480 -191 479 -182Z',f:'M252 262Q122 257 61 187Q-1 116 0 39Q0 -23 31 -65Q62 -108 123 -110Q171 -109 200 -80Q228 -51 229 -4Q228 45 199 72Q171 100 133 100Q113 100 103 97Q92 93 83 93Q73 93 70 98Q67 103 67 111Q68 144 110 183Q152 221 229 224Q308 222 345 152Q381 82 381 -37Q380 -243 283 -376Q186 -508 10 -605Q3 -609 -1 -613Q-5 -617 -5 -623Q-5 -628 -2 -631Q1 -635 8 -635Q16 -635 25 -630Q218 -542 370 -398Q522 -254 531 -28Q530 104 456 182Q383 260 252 262ZM629 180Q605 179 590 164Q575 149 574 125Q575 101 590 86Q605 71 629 70Q653 71 668 86Q683 101 684 125Q683 149 668 164Q653 179 629 180ZM630 -71Q606 -71 591 -86Q576 -101 576 -125Q576 -149 591 -164Q606 -179 630 -179Q654 -179 669 -164Q684 -149 684 -125Q684 -101 669 -86Q654 -71 630 -71Z',q:'M97 -125Q168 -123 229 -73Q291 -24 295 42Q294 81 268 103Q241 125 198 125Q113 123 58 74Q2 25 0 -42Q1 -81 28 -103Q56 -125 97 -125Z',b:'M12 -170Q17 -175 21 -175Q23 -175 25 -174Q27 -173 27 -173Q49 -160 68 -142Q87 -125 106 -112Q172 -65 199 -21Q227 22 226 57Q225 100 198 125Q172 150 136 153Q123 153 107 148Q92 143 81 136Q76 132 70 127Q63 122 59 122Q58 122 57 122Q55 122 54 123Q49 125 46 130Q43 135 43 140Q44 170 47 282Q50 393 50 422Q50 430 44 435Q39 439 31 439Q20 439 11 432Q1 425 0 411Q0 376 3 124Q6 -127 12 -170ZM47 -81Q47 -78 46 -46Q44 -13 44 19Q44 31 45 40Q45 48 46 51Q53 67 75 83Q97 99 116 100Q138 99 147 80Q157 62 157 42Q155 1 129 -36Q102 -72 68 -93Q62 -96 58 -96Q51 -96 49 -90Q47 -85 47 -81Z',s:'M237 118Q242 120 246 125Q249 130 249 135V206Q249 210 247 212Q245 214 242 214Q241 214 240 214Q238 214 237 213Q236 213 226 209Q217 205 212 204Q207 204 202 208Q198 211 198 217V339Q198 344 194 347Q190 350 184 350Q176 350 172 347Q168 344 168 339V209Q167 201 165 193Q162 185 155 180Q145 174 125 166Q106 159 92 155Q85 156 83 162Q80 169 80 175V295Q80 300 76 303Q71 306 66 306Q58 306 54 303Q50 300 50 295V160Q50 149 46 142Q43 135 38 133Q32 130 23 126Q13 122 12 122Q7 120 3 116Q0 111 0 106V35Q0 26 9 26L11 27Q12 27 20 31Q28 34 35 37L36 38Q42 38 46 32Q50 26 50 20V-79Q50 -87 47 -93Q44 -100 39 -102Q33 -104 23 -108Q13 -112 12 -113Q7 -115 3 -119Q0 -124 0 -129V-200Q0 -209 9 -209L11 -208Q12 -208 20 -205Q28 -202 35 -199Q37 -198 38 -198Q43 -199 47 -204Q50 -210 50 -214V-337Q50 -342 54 -345Q58 -348 63 -348Q71 -348 75 -345Q80 -342 80 -337V-198Q80 -188 83 -183Q86 -177 90 -176L151 -151Q152 -151 152 -151L154 -150Q161 -151 164 -157Q168 -163 168 -168V-293Q168 -298 172 -301Q176 -304 181 -304Q189 -304 194 -301Q198 -298 198 -293V-151Q198 -145 201 -138Q204 -131 209 -128Q215 -125 226 -121Q236 -117 237 -117Q242 -115 246 -110Q249 -105 249 -100V-29Q249 -25 247 -23Q245 -21 242 -21Q241 -21 240 -21Q238 -21 237 -22L211 -32Q206 -32 202 -27Q198 -23 198 -14V79Q198 85 202 95Q205 105 211 108ZM168 -45Q161 -61 136 -72Q111 -84 92 -85Q87 -85 84 -84Q81 -82 80 -80Q79 -76 78 -62Q77 -48 77 -30Q77 -6 78 16Q79 37 80 44Q84 58 108 69Q132 81 153 82Q158 82 162 81Q166 79 168 76Q170 72 171 56Q172 40 172 19Q172 -2 171 -20Q170 -38 168 -45Z'};
 const SHARP_AT = { F: 8, C: 5, G: 9, D: 6, A: 3, E: 7, B: 4 }, FLAT_AT = { B: 4, E: 7, A: 3, D: 6, G: 2, C: 5, F: 1 };      // treble; bass sits two lower
-const heardName = (line, midi) => { const pc = (((midi - line.inst[2]) % 12) + 12) % 12; for (let l = 0; l < 7; l++) { const a = accIn(l, line.fifth); if ((NAT[l] + a + 12) % 12 === pc) return LET[l] + (a < 0 ? '♭' : a > 0 ? '♯' : ''); } return line.fifth >= 0 ? ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][pc] : pc === 6 ? 'G♭' : PC_NAMES[pc]; };
+const heardName = (line, midi, n) => { const pc = (((midi - line.inst[2]) % 12) + 12) % 12; for (let l = 0; l < 7; l++) { const a = accIn(l, line.fifth); if ((NAT[l] + a + 12) % 12 === pc) return LET[l] + (a < 0 ? '♭' : a > 0 ? '♯' : ''); }
+  if (n && Math.abs(midi - n.midi) === 1) { const a = n.a + midi - n.midi; if (Math.abs(a) < 2) return LET[n.d % 7] + (a < 0 ? '♭' : a > 0 ? '♯' : ''); }   // a half step off is spelled as the written letter
+  return line.fifth >= 0 ? ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][pc] : pc === 6 ? 'G♭' : PC_NAMES[pc]; };
+const beats = v => (Math.floor(v) || '') + (v % 1 ? '½' : '');
+// Where a moment in the line falls on the page.
+const xAt = (geo, line, t) => { const g = geo[Math.min(geo.length - 1, Math.floor(t / line.barTicks))], p = t - g.at; let i = 0; while (i < g.x.length - 2 && g.x[i + 1][0] <= p) i++; const [a, xa] = g.x[i], [b, xb] = g.x[i + 1]; return xa + (xb - xa) * (p - a) / (b - a); };
 // Draws the line. With results, the row above shows notes and the row below shows rhythm.
 function drawLine(line, res) {
   const s = 12, h = s / 2, W = 1120, ink = '#1d2433', ok = '#1a7f37', bad = '#c62828', warn = '#b45309', clef = line.inst[1], base = clef === 'g' ? 30 : 18, pos = n => n.d - base, rows = [];
@@ -462,7 +527,7 @@ function drawLine(line, res) {
   const P = line.notes.map(pos), top = Math.max(12, ...P.map(p => p + 3), ...P.map(p => p < 4 ? p + 8 : 0)), low = Math.min(-4, ...P.map(p => p - 3), ...P.map(p => p >= 4 ? p - 8 : 0)), laneA = res ? 34 : 8, laneB = (line.level > 2 ? 26 : line.dyn.length ? 24 : 0) + (res ? 26 : 0);
   const rowH = (top - low) * h + laneA + laneB + 14, H = rows.length * rowH, sig = Math.abs(line.fifth), ks = s * 3.2, gap = s * 0.9;
   const width = e => e.dur <= 3 ? 25 : e.dur <= 6 ? 30 : 20 + 5.6 * Math.sqrt(e.dur);
-  let o = ''; const X = new Map(), geo = [], out = t => { o += t; };
+  let o = ''; const X = new Map(), floor = new Map(), geo = [], out = t => { o += t; };
   rows.forEach(([from, to], ri) => {
     const y0 = ri * rowH + laneA + top * h, Y = p => y0 - p * h, bottomY = Y(low), ev = line.events.filter(e => e.bar >= from && e.bar < to);
     const gl = (d, x, p, c, k = 1) => out(`<path fill="${c || ink}" transform="translate(${x} ${Y(p)}) scale(${k * s / 250} ${-k * s / 250})" d="${d}"/>`);
@@ -506,9 +571,10 @@ function drawLine(line, res) {
           if (bm && e === bm.g[bm.g.length - 1]) { const a = X.get(bm.g[0]) + (up ? 12.7 : 0), w = sx + 0.75 - a, y = Y(tip), t = 5.5; out(`<rect x="${a}" y="${up ? y : y - t}" width="${w}" height="${t}" fill="${ink}"/>`); if (e.dur === 3) out(`<rect x="${a}" y="${up ? y + 8.5 : y - t - 8.5}" width="${w}" height="${t}" fill="${ink}"/>`); }
         }
         if (m) {
-          const ay = ri * rowH + 16, by = bottomY + laneB + 4;
-          if (m.note !== 'right') out(`<text x="${cx}" y="${ay}" font-size="15" font-weight="700" text-anchor="middle" fill="${bad}">${m.note === 'missed' ? '–' : m.note === 'octave' ? '8va' : heardName(line, m.heard)}</text>`);
-          const sign = { early: '←', late: '→', short: 'short', held: 'long', again: 'x2' }[m.time]; if (sign) out(`<text x="${cx}" y="${by}" font-size="${sign.length > 1 ? 13 : 18}" font-weight="700" text-anchor="middle" fill="${warn}">${sign}</text>`);
+          const under = Math.min(0, p, !up ? bm ? bm.tip : e.dur < 48 ? Math.min(4, p - 7) : p : p), arc = line.slurs.some(([q, w]) => e.i >= q && e.i <= w) && up ? 16 : 0;
+          floor.set(e, line.dyn.some(v => v.bar === e.bar) && e === mine.find(v => !v.rest) ? bottomY + 40 : Y(under) + 19 + arc);
+          const ay = ri * rowH + 16;
+          if (m.note !== 'right') out(`<text x="${cx}" y="${ay}" font-size="15" font-weight="700" text-anchor="middle" fill="${bad}">${m.note === 'missed' ? '–' : m.note === 'octave' ? '8va' : heardName(line, m.heard, e)}</text>`);
         }
       });
     }
@@ -518,6 +584,19 @@ function drawLine(line, res) {
       const below = ups.every(Boolean), dir = below ? 1 : -1, edge = n => { const u = ups[N.indexOf(n)]; return below || !u ? Y(pos(n)) + dir * 10 : Y(pos(n) + 7) - 4; }, x1 = X.get(N[0]) + 7, x2 = X.get(N[N.length - 1]) + 7, y1 = edge(N[0]), y2 = edge(N[N.length - 1]);
       const far = (below ? Math.max : Math.min)(...N.map(edge)), bow = far + dir * (9 + Math.min(8, (x2 - x1) / 30)), c1 = x1 + (x2 - x1) * 0.25, c2 = x1 + (x2 - x1) * 0.75;
       out(`<path fill="${ink}" d="M${x1},${y1} C${c1},${bow} ${c2},${bow} ${x2},${y2} C${c2},${bow + dir * 3.4} ${c1},${bow + dir * 3.4} ${x1},${y1} z"/>`);
+    });
+    // Rhythm marks sit close under their note. Early or late adds a faded note where it was played.
+    if (res) ev.filter(e => !e.rest).forEach(e => {
+      const m = res.marks[e.i], x0 = X.get(e), p = pos(e), clear = (a, b) => Math.min(ri * rowH + rowH - 4, Math.max(...ev.filter(v => !v.rest && X.get(v) + 14 >= a && X.get(v) <= b).map(v => floor.get(v))));
+      if (/early|late/.test(m.time)) {
+        const at = Math.max(from * line.barTicks, Math.min(to * line.barTicks - 0.5, e.t + m.late * line.tempo * 12 / 60)), x1 = xAt(geo, line, at), way = m.time === 'early' ? -1 : 1;
+        if (Math.abs(x1 - x0) >= 9) { out('<g opacity=".5">'); for (let q = -2; q >= p; q -= 2) hl(x1 - 4.5, x1 + 18.5, q); for (let q = 10; q <= p; q += 2) hl(x1 - 4.5, x1 + 18.5, q); gl(G.q, x1, p, warn); out('</g>'); }
+        const a = x0 + 7, b = a + way * Math.max(16, Math.abs(x1 - x0)), y = clear(Math.min(a, b), Math.max(a, b));
+        out(`<path fill="none" stroke="${warn}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M${a},${y} H${b} m${-way * 5},-5 l${way * 5},5 l${-way * 5},5"/>`);
+      } else if (/short|held|again/.test(m.time)) {
+        const words = m.time === 'again' ? 'x2' : `held ${beats(m.held)}, not ${beats(e.dur / 12)}`, tx = Math.min(x0, W - 92);
+        out(`<text x="${tx}" y="${clear(tx, tx + (m.time === 'again' ? 14 : 80)) + 4}" font-size="13" font-weight="700" fill="${warn}">${words}</text>`);
+      }
     });
     if (res) res.extras.forEach(x => {      // extra notes, placed between the notes they fell between
       const bar = Math.max(0, Math.min(line.bars - 1, Math.floor(x.t / line.barTicks))); if (bar < from || bar >= to) return;
@@ -616,6 +695,10 @@ async function start() {
     line = makeLine(inst(), level); $('note').textContent = '';
     $('what').textContent = `Level ${level} · ${pretty(line.key)} major${line.inst[2] % 12 ? ` (concert ${line.concert})` : ''} · ${line.sig} · quarter = ${line.tempo}`;
     $('music').innerHTML = drawLine(line); $('legend').hidden = true; $('count').textContent = ''; $('deck').hidden = false; $('early').hidden = false; show('stage'); $('stage').scrollIntoView({ block: 'start' });
+    // The whole count-off, faded, as in rhythm reading. Each count lights up as it plays.
+    const per = line.barTicks / 12, counts = Math.ceil(4 / per) * per, words = Array.from({ length: counts }, (_, i) => i === counts - 1 ? 'Go' : i === counts - 2 ? 'Ready' : String(i % per + 1));
+    $('ci').innerHTML = words.map((w, i) => (i && i % per === 0 ? '<span class="sep">|</span>' : '') + `<span data-i="${i}">${w}</span>`).join(''); $('ci').style.visibility = 'visible';
+    const light = k => $('ci').querySelectorAll('[data-i]').forEach(n => { const i = +n.dataset.i; n.className = i === k ? 'on' : i < k ? 'past' : ''; });
     run.left = false; const gone = () => { if (document.hidden) run.left = true; }; document.addEventListener('visibilitychange', gone);
     let skip = false; $('early').onclick = () => { skip = true; }; const until = performance.now() + SET.study * 1000;
     while (!skip) { const n = Math.ceil((until - performance.now()) / 1000); if (n <= 0) break; say('Look it over. Finger along silently.'); $('count').textContent = n; await wait(100); if (!on()) return; }
@@ -630,7 +713,7 @@ async function start() {
     while (true) {
       const now = ctx.currentTime; while (sent < clicks.length && clicks[sent][0] < now + 1.2) sound(sent++);
       const b = Math.floor((now - lag() - t0) / beat);
-      if (b < 0) $('count').textContent = ''; else if (b < inBeats) $('count').textContent = b === inBeats - 1 ? 'Go' : b === inBeats - 2 ? 'Ready' : b % perBar + 1; else { $('count').textContent = ''; say('Play!'); }
+      if (b < 0) $('count').textContent = ''; else if (b < inBeats) { $('count').textContent = words[b]; light(b); } else { $('count').textContent = ''; $('ci').style.visibility = 'hidden'; say('Play!'); }
       if (!checked && now > clicks[inBeats - 1][0] - 0.12) {      // are the headphones on? The count-in should not come through the microphone
         checked = true; const a = t0 - 0.3, list = clicks.slice(0, inBeats - 1).map(([t, f]) => [t - a, f]);
         if (clickHeard(cut(run, a, now), ctx.sampleRate, list)) { close(run); show('setup'); $('go').disabled = false; $('note').className = 'bad'; $('note').textContent = 'I can hear the metronome through your microphone. Plug in wired headphones and put them on, then try again. You will get a new line.'; return; }
@@ -642,7 +725,7 @@ async function start() {
     run.played = true; setPlayhead(line, null); say('Listening back…'); $('deck').classList.add('done');
     const from = zero - 0.8, x = cut(run, from, zero + total * beat + 0.9), rate = ctx.sampleRate, delays = lag() + run.inDelay; run.stream.getTracks().forEach(t => t.stop());
     const r = await scoreTake(x, rate, line, 0.8 + delays, f => { say(`Listening back… ${Math.round(f * 100)}%`); }); if (!on()) return;
-    $('deck').classList.remove('done'); $('deck').hidden = true;
+    $('deck').classList.remove('done'); $('deck').hidden = true; $('ci').innerHTML = '';
     url = URL.createObjectURL(wav(x, rate)); $('play').src = url; r.left = run.left; r.holes = run.holes > 0.25; r.wireless = delays > 0.16; close(run); results(r);
   } catch (e) {
     if (!on()) return; close(run); show('setup'); $('note').className = 'bad'; $('note').textContent = TROUBLE[e && e.name] || 'Something went wrong with the microphone. Please try again.'; if (!TROUBLE[e && e.name]) console.error(e);
@@ -650,21 +733,46 @@ async function start() {
 }
 function stop() { if (busy) close(busy); $('deck').classList.remove('done'); show('setup'); $('go').disabled = false; $('note').className = 'muted'; $('note').textContent = 'Stopped. That line was not scored.'; }
 
+// A key signature mistake is the same letter played a half step off, the same way, most of the times it appears.
+function keyMistake(line, marks) {
+  let best = null;
+  for (let l = 0; l < 7; l++) {
+    const a = accIn(l, line.fifth), mine = line.notes.map((n, i) => ({ n, m: marks[i] })).filter(v => v.n.d % 7 === l && v.n.a === a);
+    for (const by of a ? [-a] : [-1, 1]) {
+      if (!a && (by > 0 ? 'EB' : 'FC').includes(LET[l])) continue;         // those half steps are the next letter, not an accidental
+      const k = mine.filter(v => v.m.note === 'wrong' && v.m.heard - v.n.midi === by).length;
+      if (k && k >= mine.length / 2 && (k > 1 || (a && mine.length === 1)) && (!best || k > best.k)) best = { k, letter: LET[l], a, by };
+    }
+  }
+  if (!best) return '';
+  const word = v => v < 0 ? '♭' : v > 0 ? '♯' : ' natural';
+  return `Before you play, check the key signature. You played ${best.letter}${word(best.a + best.by)}, but ${pretty(line.key)} major has ${best.letter}${word(best.a)}.`;
+}
+function tipFor(line, r) {
+  const n = r.notes, t = r.rhythm, key = keyMistake(line, r.marks), count = 'count the hardest measure out loud';
+  if (r.octave) return `Before you play, check where your first note sits on the staff. You played the whole line an octave too ${r.octave < 0 ? 'low' : 'high'}, so the notes count as wrong.`;
+  if (n.pts === 4 && t.pts === 4) return 'Notes and rhythm were both at least 95% right.';
+  if (key) return key + (t.pct <= n.pct ? ` Then ${count}.` : '');
+  if (n.pct < t.pct) return 'Before you play, check the key signature and spot the skips.';
+  return n.pct > t.pct ? `Before you play, ${count}.` : `Before you play, check the key signature and ${count}.`;
+}
+
 /* ---------------------------- results ---------------------------------- */
 const many = (n, w, p) => `${n} ${n === 1 ? w : p || w + 's'}`;
 function results(r) {
   show('result'); $('scores').hidden = $('rule').hidden = $('report').hidden = $('back').hidden = !r.heard; $('saved').textContent = ''; $('resend').hidden = true;
+  $('verdict').className = 'verdict';
   if (!r.heard) { $('verdict').textContent = r.loud < 0.0015 ? 'I couldn’t hear anything' : 'I couldn’t hear enough notes to score'; $('tip').textContent = r.loud < 0.0015 ? 'Check that the right microphone is chosen, then try a new line.' : 'Move closer to the microphone or find a quieter spot, then try a new line.'; $('result').scrollIntoView({ block: 'nearest' }); return; }
   const n = r.notes, t = r.rhythm, met = n.pts >= 3 && t.pts >= 3;
   $('music').innerHTML = drawLine(line, r); $('legend').hidden = false;
-  $('verdict').textContent = met ? 'You met the standard' : 'Not yet';
-  $('tip').textContent = r.octave ? `You played the whole line an octave too ${r.octave < 0 ? 'low' : 'high'}, so the notes count as wrong. Check where your first note sits on the staff.` : n.pts === 4 && t.pts === 4 ? 'Notes and rhythm were both at least 95% right.' : n.pct < t.pct ? 'Notes are what to work on. Before you play, check the key signature and spot the skips.' : n.pct > t.pct ? 'Rhythm is what to work on. During your study time, count the hardest measure out loud.' : 'Notes and rhythm came out even. Look at the marks to see what to fix.';
+  $('verdict').textContent = met ? 'You met the standard' : 'Not yet'; $('verdict').className = met ? 'verdict good' : 'verdict bad';
+  $('tip').textContent = tipFor(line, r);
   const part = (id, p, words) => { $(id + 'p').textContent = p.pct + '%'; $(id + 'q').textContent = `Score: ${p.pts}`; $(id + 'd').textContent = words.filter(Boolean).join(', ') || 'No mistakes'; };
   part('n', n, [n.wrong && many(n.wrong, 'wrong note'), n.missed && many(n.missed, 'missed note'), n.extra && many(n.extra, 'extra note')]);
   part('r', t, [t.early && `${t.early} early`, t.late && `${t.late} late`, t.length && many(t.length, 'wrong length'), t.missed && `${t.missed} missed`, t.extra && `${t.extra} extra`]);
   const a = r.art, lines = [], rate = ([x, y], w) => y ? `${x} of ${y} ${w}` : '';
   lines.push(`<b>Articulation:</b> ${[rate(a.tongued, 'tongued notes sounded tongued'), rate(a.slurred, 'slurred notes sounded slurred')].filter(Boolean).join('; ') || 'not enough clear notes to tell'}.`);
-  if (r.dyn) lines.push(`<b>Dynamics:</b> ${r.dyn.map(d => `<i>${d.from}</i> to <i>${d.to}</i> in measure ${d.bar + 1}: ${d.db === null ? 'could not tell' : d.heard ? 'heard' : 'not clear'}`).join('; ')}.`);
+  if (r.dyn) lines.push(`<b>Dynamics:</b> ${r.dyn.map(d => `<i>${d.from}</i> to <i>${d.to}</i> in measure ${d.bar + 1}: ${d.db === null ? 'could not tell' : `${d.heard ? 'heard' : 'not clear'} (${Math.abs(d.db)} dB ${d.db < 0 ? 'softer' : 'louder'})`}`).join('; ')}.`);
   $('art').innerHTML = lines.map(x => `<p>${x}</p>`).join('');
   $('odd').textContent = r.holes ? 'Your Chromebook skipped parts of the recording, so this score may be too low. Close other tabs and try a new line.' : r.wireless ? 'Your headphones may be wireless. Wired ones give a fairer rhythm score.' : r.behind > SET.maxDelay * 1000 + 30 ? 'You were behind the click for most of the line.' : '';
   const flags = [r.left && 'left tab', r.wireless && 'long delay', r.holes && 'sound gaps', r.octave && `octave ${r.octave < 0 ? 'low' : 'high'}`].filter(Boolean).join(', ');
