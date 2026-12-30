@@ -80,7 +80,7 @@ audio{display:block;width:min(100%,520px);margin:6px 0}
   <p class="verdict" id="verdict"></p><p id="tip"></p>
   <div id="nums"><div id="scores"><div><span class="lab">Accuracy</span><strong id="acc"></strong><span id="bad" class="muted"></span></div><div><span class="lab">Correct notes per minute</span><strong id="cpm"></strong><span id="right" class="muted"></span></div></div></div>
   <p class="muted" id="rule">Your score comes from accuracy: a 4 is 95% or higher, a 3.5 is 90%, a 3 is 83% and a 2 is 67%. Speed is recorded but not graded.</p>
-  <p id="saved" role="status"></p><button id="resend" class="secondary" type="button" hidden>Try saving again</button>
+  <p id="saved" role="status"></p><button id="resend" class="secondary" type="button" hidden>Try saving again</button><p id="finish" hidden><b>You’re done.</b> You can close this tab. The learning suite is still open in your other tab.</p>
 </section>
 <section class="card" id="stage" hidden>
   <div id="deck"><span id="count" aria-hidden="true"></span><p id="say" role="status"></p></div>
@@ -509,7 +509,7 @@ function results(s, r, holes) {
 }
 async function save(score) {
   $('resend').hidden = true; $('saved').className = 'muted'; $('saved').textContent = 'Saving…'; const done = await send(score);
-  $('saved').className = done ? 'good' : 'bad'; $('saved').textContent = done ? (trial ? 'Saved as a trial.' : 'Saved for your director.') : 'Not saved yet. Your score is kept on this Chromebook. Check your connection and try again.'; $('resend').hidden = done;
+  $('saved').className = done ? 'good' : 'bad'; $('saved').textContent = done ? (trial ? 'Saved as a trial.' : 'Saved for your director.') : 'Not saved yet. Your score is kept on this Chromebook. Check your connection and try again.'; $('resend').hidden = done; $('finish').hidden = !done;
   $('resend').onclick = () => save(score);
 }
 
