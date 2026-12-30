@@ -37,7 +37,7 @@ button:disabled{opacity:.45;cursor:default}
 #deck{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;min-height:64px;margin-top:10px}
 #count{font-size:46px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);min-width:3.2ch}
 #say{font-size:20px;font-weight:600;flex:1 1 260px;margin:0}
-#meter{flex:0 1 160px;height:10px;border-radius:999px;background:#e4e8ee;overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--accent)}
+#meter{flex:0 1 160px;height:10px;border-radius:999px;background:#e4e8ee;overflow:hidden}#meter i{display:block;height:100%;width:0;background:var(--accent)}#meter.hot i{background:var(--bad)}
 #deck.done #count,#deck.done #meter,#deck.done #stop{visibility:hidden}
 .legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin-top:10px;max-width:none}.legend b{font-size:15px}
 .verdict{font-size:28px;margin:0 0 4px}
@@ -58,7 +58,7 @@ audio{display:block;width:min(100%,520px);margin:6px 0}
 <main>
 <section class="card" id="closed" hidden><h2 id="closedHead"></h2><p id="closedText"></p></section>
 <section class="card" id="setup" hidden>
-  <h2>Reading fluency test</h2>
+  <h2 id="head">Reading fluency test</h2>
   <p id="trial" class="lab" hidden>Director trial. You can take this as many times as you like.</p>
   <ul class="tips">
     <li>You get <b>15 seconds</b> to look at the music. Name your key, find the half step and finger along silently.</li>
@@ -379,7 +379,11 @@ try { const v = location.hash.slice(1); if (v) sessionStorage.setItem('fluencyLi
 try { const v = location.hash.slice(1) || sessionStorage.getItem('fluencyLink') || ''; if (v) me = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(v.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch {}
 if (!me || typeof me.c !== 'string' || typeof me.t !== 'string') me = null;
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-const trial = !!me && me.t === 'Trial', wait = ms => new Promise(r => setTimeout(r, ms)), RUN = 'rf-' + crypto.randomUUID().slice(0, 30);
+const trial = !!me && me.t === 'Trial', wait = ms => new Promise(r => setTimeout(r, ms)), W = me && me.w && /^s[0-9a-f]{8}$/.test(me.w.s) ? me.w : null, RUN = W ? `pt-${W.s}-${crypto.randomUUID().slice(0, 18)}` : 'rf-' + crypto.randomUUID().slice(0, 30);
+// W is a test in front of a teacher, on the teacher's computer. It says whose test it is.
+if (W) $('head').textContent = `Reading fluency test: ${W.n}`;
+// Sound that hits the top of the microphone's range gets cut off, and the notes can be misheard.
+const tooLoud = x => { let n = 0; for (const v of x) if (v >= 0.985 || v <= -0.985) n++; return n > x.length * 0.004; };
 const mine = INST.map((x, i) => i).filter(i => me && !trial && Array.isArray(me.i) && me.i.includes(INST[i][0])), offered = mine.length ? mine : INST.map((x, i) => i);
 $('ins').innerHTML = offered.map(i => `<option value="${i}">${INST[i][0]}</option>`).join('');
 if (!mine.length) { $('ins').insertAdjacentHTML('afterbegin', '<option value="">Choose…</option>'); $('ins').value = ''; }
@@ -416,7 +420,7 @@ async function openMic(run) {
   const ctx = run.ctx = new AudioContext({ latencyHint: 'interactive' }); await ctx.resume();
   const u = URL.createObjectURL(new Blob([RECORDER], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u);
   const node = new AudioWorkletNode(ctx, 'take', { numberOfOutputs: 1 }); run.parts = [];
-  node.port.onmessage = e => { const [at, b] = e.data; run.parts.push([at, b]); let s = 0; for (const v of b) s += v * v; if (b.length) $('meter').firstChild.style.width = Math.min(100, Math.max(0, (10 * Math.log10(s / b.length + 1e-10) + 60) * 2)) + '%'; };
+  node.port.onmessage = e => { const [at, b] = e.data; run.parts.push([at, b]); let s = 0; for (const v of b) s += v * v; run.hot = tooLoud(b) ? 12 : Math.max(0, (run.hot || 0) - 1); $('meter').className = run.hot ? 'hot' : ''; if (b.length) $('meter').firstChild.style.width = Math.min(100, Math.max(0, (10 * Math.log10(s / b.length + 1e-10) + 60) * 2)) + '%'; };
   ctx.createMediaStreamSource(run.stream).connect(node); node.connect(ctx.destination);
   const list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId), now = run.stream.getAudioTracks()[0]?.getSettings?.() || {};
   if (list.length > 1) { $('mic').innerHTML = list.map((d, i) => `<option value="${d.deviceId}">${(d.label || 'Microphone ' + (i + 1)).replace(/[<>&"]/g, '')}</option>`).join(''); $('mic').value = id || now.deviceId || list[0].deviceId; $('micbox').hidden = false; }
@@ -459,7 +463,7 @@ async function check() {
       steady = m !== null && (was === null || Math.abs(m - was) <= 1) ? steady + 1 : 0; was = m; if (steady >= 8) break;
       if (++tip === 100) note('I can’t hear a clear note yet. Move closer, find a quieter spot or check which microphone is chosen. Then hold one note.', 'bad');
     }
-    ok = true; note('Your microphone works.', 'good'); $('ready').hidden = false; $('go').hidden = false; $('test').textContent = 'Check again'; $('test').disabled = false; $('test').className = 'secondary';
+    ok = true; const hot = tooLoud(cut(run, run.ctx.currentTime - 0.6, run.ctx.currentTime - 0.05)); note(hot ? 'That was too loud for the microphone, so notes could be misheard. Move back, or turn down the microphone in the computer’s sound settings. Then check again.' : 'Your microphone works.', hot ? 'bad' : 'good'); $('ready').hidden = false; $('go').hidden = false; $('test').textContent = 'Check again'; $('test').disabled = false; $('test').className = 'secondary';
     while (here()) { run.parts = run.parts.filter(p => p[0] > (run.ctx.currentTime - 2) * run.ctx.sampleRate); await wait(500); }
   } catch (e) {
     if (mic !== run) return; close(); $('test').disabled = false; $('test').textContent = 'Check my microphone'; note(TROUBLE[e && e.name] || 'Something went wrong with the microphone. Please try again.', 'bad'); if (!TROUBLE[e && e.name]) console.error(e);
@@ -486,11 +490,11 @@ async function start() {
   const ctx = run.ctx, zero = ctx.currentTime + (run.inDelay || 0); run.parts = run.parts.filter(p => p[0] > (zero - 2) * ctx.sampleRate);
   await count(SET.play, 'Play!'); if (!alive()) return;
   $('count').textContent = ''; say('Time! Counting your notes…'); while (ctx.currentTime < zero + SET.play + 0.15) await wait(20); await wait(60);
-  const x = cut(run, zero - 0.5, zero + SET.play + 0.1), rate = ctx.sampleRate, holes = run.holes > 0.25; if (!alive()) return; run.stream.getAudioTracks()[0].onended = null;
+  const x = cut(run, zero - 0.5, zero + SET.play + 0.1), rate = ctx.sampleRate, holes = run.holes > 0.25, loud = tooLoud(x); if (!alive()) return; run.stream.getAudioTracks()[0].onended = null;
   let s; try { s = await scoreReading(x, rate, line, 0.5, f => say(`Time! Counting your notes… ${Math.round(f * 100)}%`)); } catch (e) { console.error(e); s = { heard: false, loud: 0, failed: true }; }
-  const flags = [left && 'left tab', holes && 'sound gaps', s.octave && `octave ${s.octave < 0 ? 'low' : 'high'}`, s.failed && 'scoring failed'].filter(Boolean).join(', ');
+  const flags = [left && 'left tab', holes && 'sound gaps', loud && 'too loud', s.octave && `octave ${s.octave < 0 ? 'low' : 'high'}`, s.failed && 'scoring failed'].filter(Boolean).join(', ');
   const score = { does: 'finish', run: RUN, heard: s.heard, counts: s.heard ? s.counts : [0, 0, 0, 0, 0], where: s.where || '', flags };
-  keep(kept().concat(score)); testing = false; url = URL.createObjectURL(wav(x, rate)); close(); results(s, r, holes); save(score);
+  keep(kept().concat(score)); testing = false; url = URL.createObjectURL(wav(x, rate)); close(); results(s, r, holes, loud); save(score);
 }
 function refused(r) {
   if (r.why === 'used') return closed(r.status === 'Finished' ? 'You already took this test' : 'This test was already started', r.status === 'Finished' ? 'Your score is saved. If you need a retake, ask your director to reopen it.' : 'You get one attempt, and it has been used. If something went wrong, ask your director to reopen it.');
@@ -498,18 +502,18 @@ function refused(r) {
   closed('Open this test again', 'This page has been open too long. Go back to the learning suite and start from there. Your attempt was not used.');
 }
 const many = (n, w, p) => `${n} ${n === 1 ? w : p || w + 's'}`;
-function results(s, r, holes) {
+function results(s, r, holes, loud) {
   show('stage', 'result'); $('deck').hidden = true; $('music').className = ''; $('what').textContent = `Reading set ${r.set}`; $('play').src = url; $('play').hidden = $('lb').hidden = false;
   $('verdict').textContent = s.heard ? `Score: ${s.pts} out of 4` : 'I couldn’t hear enough notes to score'; $('nums').hidden = $('legend').hidden = $('rule').hidden = !s.heard;
   if (!s.heard) { $('tip').textContent = 'Tell your director, who can reopen the test for you.'; scrollTo(0, 0); return; }
   $('music').innerHTML = drawLine(line, s); const [, w, k, e, b] = s.counts;
-  $('tip').textContent = s.octave ? `You played the whole set an octave too ${s.octave < 0 ? 'low' : 'high'}, so the notes count as wrong. Check where the first note sits on the staff.` : s.right < 10 ? 'Fewer than 10 correct notes is a 1, even with no mistakes.' : holes ? 'Your Chromebook skipped parts of the recording. Tell your director, because this score may be too low.' : '';
+  $('tip').textContent = s.octave ? `You played the whole set an octave too ${s.octave < 0 ? 'low' : 'high'}, so the notes count as wrong. Check where the first note sits on the staff.` : s.right < 10 ? 'Fewer than 10 correct notes is a 1, even with no mistakes.' : holes ? 'Your Chromebook skipped parts of the recording. Tell your director, because this score may be too low.' : loud ? 'That was too loud for the microphone, so the count may be off.' : '';
   $('acc').textContent = s.pct + '%'; $('cpm').textContent = s.cpm; $('right').textContent = `${s.right} correct in ${SET.play} seconds`;
   $('bad').textContent = [w && many(w, 'wrong note'), k && many(k, 'skipped note'), e && many(e, 'added note'), b && `went back ${many(b, 'time')}`].filter(Boolean).join(', ') || 'No mistakes'; scrollTo(0, 0);
 }
 async function save(score) {
   $('resend').hidden = true; $('saved').className = 'muted'; $('saved').textContent = 'Saving…'; const done = await send(score);
-  $('saved').className = done ? 'good' : 'bad'; $('saved').textContent = done ? (trial ? 'Saved as a trial.' : 'Saved for your director.') : 'Not saved yet. Your score is kept on this Chromebook. Check your connection and try again.'; $('resend').hidden = done; $('finish').hidden = !done;
+  $('saved').className = done ? 'good' : 'bad'; $('saved').textContent = done ? (trial ? 'Saved as a trial.' : W ? `Saved for ${W.n}.` : 'Saved for your director.') : 'Not saved yet. Your score is kept on this Chromebook. Check your connection and try again.'; $('resend').hidden = done; $('finish').hidden = !done;
   $('resend').onclick = () => save(score);
 }
 
