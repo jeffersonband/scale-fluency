@@ -52,14 +52,15 @@ audio{display:block;width:min(100%,520px);margin:6px 0}
 <header><h1>Jefferson Band Learning Suite</h1></header>
 <main>
 <section class="card" id="setup">
-  <h2>Sight-reading</h2>
+  <h2 id="title">Sight-reading</h2>
   <p id="link" class="muted"></p>
   <div class="row">
     <label for="ins">Instrument<select id="ins"></select></label>
-    <div role="group" aria-label="Level"><span class="lab">Level</span><div class="levels"><button type="button" data-level="1">1</button><button type="button" data-level="2">2</button><button type="button" data-level="3">3</button></div></div>
+    <div role="group" aria-label="Level" id="levelbox"><span class="lab">Level</span><div class="levels"><button type="button" data-level="1">1</button><button type="button" data-level="2">2</button><button type="button" data-level="3">3</button><button type="button" data-level="4">4</button><button type="button" data-level="5">5</button><button type="button" data-level="6">6</button></div></div>
     <label for="mic" id="micbox" hidden>Microphone<select id="mic"><option value="">Default</option></select></label>
   </div>
   <p id="about"></p>
+  <div id="testnote" hidden></div>
   <ul class="tips">
     <li><b>Wear wired headphones.</b> The metronome plays the whole time, and the microphone should hear only you.</li>
     <li>You get <span id="studySec">30</span> seconds to look at a brand-new line. Then the count-in starts, and you play it once.</li>
@@ -74,12 +75,12 @@ audio{display:block;width:min(100%,520px);margin:6px 0}
   <div id="music"></div>
   <p class="legend" id="legend" hidden><span><b class="bad">Above:</b> the note I heard instead</span><span><b class="bad">–</b> missed</span><span><b class="bad">+</b> extra note</span><span><b style="color:var(--warn)">Below: ←</b> early</span><span><b style="color:var(--warn)">→</b> late</span><span><b style="color:var(--warn);opacity:.6">Faded note:</b> where you played it</span><span><b style="color:var(--warn)">held 2, not 3</b> wrong number of counts</span><span><b style="color:var(--warn)">x2</b> tongued twice</span></p>
   <div id="ci" aria-hidden="true"></div>
-  <div id="deck"><span id="count" aria-hidden="true"></span><p id="say" role="status"></p><div id="meter" aria-hidden="true"><i></i></div><button id="early" type="button">I’m ready</button><button id="stop" type="button" class="secondary">Stop</button></div>
+  <div id="deck"><span id="count" aria-hidden="true"></span><p id="say" role="status"></p><div id="meter" aria-hidden="true"><i></i></div><button id="early" type="button">I’m ready</button><button id="next" type="button" class="big" hidden>Show me line 2</button><button id="stop" type="button" class="secondary">Stop</button></div>
 </section>
 <section class="card" id="result" hidden>
   <p class="verdict" id="verdict"></p><p id="tip"></p>
-  <p class="muted" id="rule">The standard is a 3 or higher in both notes and rhythm. A 4 is 95% or higher, a 3 is 90%, and a 2 is 80%.</p>
-  <div id="scores"><div><span class="lab">Notes</span><strong id="np"></strong><span id="nq"></span><span id="nd" class="muted"></span></div><div><span class="lab">Rhythm</span><strong id="rp"></strong><span id="rq"></span><span id="rd" class="muted"></span></div></div>
+  <p class="muted" id="rule">The standard is a 3 or higher in both notes and rhythm. A 4 is 95% or higher, a 3.5 is 90%, a 3 is 80%, and a 2 is 70%.</p>
+  <div id="scores"><div id="nbox"><span class="lab">Notes</span><strong id="np"></strong><span id="nq"></span><span id="nd" class="muted"></span></div><div><span class="lab">Rhythm</span><strong id="rp"></strong><span id="rq"></span><span id="rd" class="muted"></span></div></div>
   <p id="saved" role="status"></p><button id="resend" class="secondary" type="button" hidden>Try saving again</button>
   <div class="row"><button id="again" type="button" class="big">New line</button><button id="change" type="button" class="secondary">Change level</button></div>
   <div id="report" class="sub"><p class="muted">Not part of your score:</p><div id="art"></div><p id="odd"></p></div>
@@ -101,83 +102,160 @@ const SET = {
   slower: 0.82,        // the slower tempo accommodation: 72 becomes 59, and 80 becomes 65
   louder: 2.5          // a dynamic change counts when it is at least this many decibels
 };
-// NYSSMA sight-reading tables, Levels 1 to 3. Ranges and keys are written pitch. Each level adds its keys to the ones before.
-// name, clef (g = treble, f = bass), half steps from written to sounding, ranges, keys added, tempos, Level 3 skips ('more' = 3rds and 4ths, 'few' = one or two 3rds)
-const WW = [72, 72, 80], BR = [72, 80, 80];
+// NYSSMA sight-reading tables, Levels 1 to 6. Ranges and keys are written pitch. Each level adds its keys to the ones before.
+// name, clef (g = treble, f = bass, p = percussion), half steps from written to sounding, ranges, keys added, family, skips in Levels 2 and 3 ('more' = 3rds and 4ths, 'few' = one or two 3rds)
 const INST = [
-  ['Flute', 'g', 0, ['F4 F5', 'F4 Ab5', 'F4 C6'], ['Bb Eb', 'F', 'C'], WW, 'more'],
-  ['Oboe', 'g', 0, ['E4 C5', 'E4 F5', 'D4 G5'], ['Bb F', 'C', 'Eb'], WW, 'more'],
-  ['Bassoon', 'f', 0, ['F2 F3', 'F2 F3', 'F2 Bb3'], ['Bb F', 'C', 'Eb'], WW, 'more'],
-  ['Clarinet', 'g', -2, ['Bb3 Bb4', 'G3 C5', 'G3 G5'], ['F C', 'G', 'Bb'], WW, 'more'],
-  ['Bass clarinet', 'g', -14, ['Bb3 Bb4', 'G3 Bb4', 'G3 D5'], ['F C', 'G', 'Bb'], WW, 'more'],
-  ['Alto saxophone', 'g', -9, ['E4 E5', 'D4 G5', 'D4 G5'], ['G C', 'D', 'F'], WW, 'more'],
-  ['Tenor saxophone', 'g', -14, ['E4 E5', 'D4 G5', 'D4 G5'], ['G C', 'D', 'F'], WW, 'more'],
-  ['Baritone saxophone', 'g', -21, ['E4 E5', 'D4 G5', 'D4 G5'], ['G C', 'D', 'F'], WW, 'more'],
-  ['Trumpet', 'g', -2, ['C4 C5', 'C4 C5', 'C4 E5'], ['C F', 'G', 'Bb'], BR, 'few'],
-  ['Horn in F', 'g', -7, ['Bb3 Bb4', 'Bb3 Bb4', 'Bb3 D5'], ['C Bb', 'F', 'G'], BR, 'few'],
-  ['Trombone', 'f', 0, ['Bb2 Bb3', 'Bb2 Bb3', 'Bb2 D4'], ['Bb Eb', 'F', 'Ab'], BR, 'few'],
-  ['Euphonium (bass clef)', 'f', 0, ['Bb2 Bb3', 'Bb2 Bb3', 'Bb2 D4'], ['Bb Eb', 'F', 'Ab'], BR, 'few'],
-  ['Euphonium (treble clef)', 'g', -14, ['C4 C5', 'C4 C5', 'C4 E5'], ['C F', 'G', 'Bb'], BR, 'few'],
-  ['Tuba', 'f', 0, ['Bb1 Bb2', 'Bb1 Bb2', 'Bb1 D3'], ['Bb Eb', 'F', 'Ab'], BR, 'few']
+  ['Flute', 'g', 0, ['F4 F5', 'F4 Ab5', 'F4 C6', 'F4 E6', 'D4 G6', 'C4 B6'], ['Bb Eb', 'F', 'C', 'G', 'Ab D', 'A E'], 'ww', 'more'],
+  ['Oboe', 'g', 0, ['E4 C5', 'E4 F5', 'D4 G5', 'C4 G5', 'C4 Bb5', 'C4 Bb5'], ['Bb F', 'C', 'Eb', 'G', 'D Ab', 'A'], 'ww', 'more'],
+  ['Bassoon', 'f', 0, ['F2 F3', 'F2 F3', 'F2 Bb3', 'E2 D4', 'Eb2 F4', 'Eb2 F4'], ['Bb F', 'C', 'Eb', 'G', 'D Ab', 'A'], 'ww', 'more'],
+  ['Clarinet', 'g', -2, ['Bb3 Bb4', 'G3 C5', 'G3 G5', 'F3 A5', 'E3 C6', 'E3 C6'], ['F C', 'G', 'Bb', 'D', 'Eb A', 'Ab'], 'ww', 'more'],
+  ['Bass clarinet', 'g', -14, ['Bb3 Bb4', 'G3 Bb4', 'G3 D5', 'F3 E5', 'E3 G5', 'E3 G5'], ['F C', 'G', 'Bb', 'D', 'Eb A', 'Ab'], 'ww', 'more'],
+  ['Alto saxophone', 'g', -9, ['E4 E5', 'D4 G5', 'D4 G5', 'D4 A5', 'D4 C6', 'C4 C6'], ['G C', 'D', 'F', 'Bb', 'Eb A', 'E'], 'ww', 'more'],
+  ['Tenor saxophone', 'g', -14, ['E4 E5', 'D4 G5', 'D4 G5', 'D4 A5', 'D4 C6', 'C4 C6'], ['G C', 'D', 'F', 'Bb', 'Eb A', 'E'], 'ww', 'more'],
+  ['Baritone saxophone', 'g', -21, ['E4 E5', 'D4 G5', 'D4 G5', 'D4 A5', 'D4 C6', 'C4 C6'], ['G C', 'D', 'F', 'Bb', 'Eb A', 'E'], 'ww', 'more'],
+  ['Trumpet', 'g', -2, ['C4 C5', 'C4 C5', 'C4 E5', 'Bb3 F5', 'Bb3 G5', 'Bb3 A5'], ['C F', 'G', 'Bb', 'D', 'Eb A', ''], 'br', 'few'],
+  ['Horn in F', 'g', -7, ['Bb3 Bb4', 'Bb3 Bb4', 'Bb3 D5', 'Bb3 D5', 'Bb3 F5', 'Bb3 G5'], ['C Bb', 'F', 'G', 'Eb', 'D A', ''], 'br', 'few'],
+  ['Trombone', 'f', 0, ['Bb2 Bb3', 'Bb2 Bb3', 'Bb2 D4', 'G2 Eb4', 'G2 F4', 'G2 G4'], ['Bb Eb', 'F', 'Ab', 'C', 'G D', ''], 'br', 'few'],
+  ['Euphonium (bass clef)', 'f', 0, ['Bb2 Bb3', 'Bb2 Bb3', 'Bb2 D4', 'G2 Eb4', 'G2 F4', 'G2 G4'], ['Bb Eb', 'F', 'Ab', 'C', 'G D', ''], 'br', 'few'],
+  ['Euphonium (treble clef)', 'g', -14, ['C4 C5', 'C4 C5', 'C4 E5', 'Bb3 F5', 'Bb3 G5', 'Bb3 A5'], ['C F', 'G', 'Bb', 'D', 'Eb A', ''], 'br', 'few'],
+  ['Tuba', 'f', 0, ['Bb1 Bb2', 'Bb1 Bb2', 'Bb1 D3', 'Ab1 D3', 'Ab1 D3', 'Ab1 Eb3'], ['Bb Eb', 'F', 'Ab', 'C', 'G D', ''], 'br', 'few'],
+  // NYSSMA gives no ranges for mallets. These fit a school xylophone, marimba or set of bells.
+  ['Mallets', 'g', 0, ['C4 F5', 'C4 G5', 'C4 A5', 'C4 C6', 'A3 C6', 'G3 C6'], ['C F', 'G', 'D Bb', 'Eb', 'Ab A', ''], 'mal', 'few'],
+  ['Timpani', 'f', 0, null, null, 'tim', ''],
+  ['Snare', 'p', 0, null, null, 'snr', '']
 ];
+// Beats a minute by level: q = quarter note, h = half note in cut time, c = 6/8 as [speed, ticks in one beat] (18 = dotted quarter, 6 = eighth).
+const TEMPO = {
+  ww: { q: [72, 72, 80, 88, 88, 96], h: [0, 0, 0, 76, 76, 76], c: { 5: [[60, 18], [120, 6]], 6: [[72, 18], [120, 6]] } },
+  br: { q: [72, 80, 80, 88, 88, 96], h: [0, 0, 0, 76, 76, 76], c: { 5: [[60, 18], [120, 6]], 6: [[72, 18], [120, 6]] } },
+  mal: { q: [72, 72, 88, 92, 120, 120], h: [0, 0, 0, 76, 76, 76], c: { 5: [[60, 18]], 6: [[60, 18]] } },
+  tim: { q: [72, 72, 88, 112, 120, 120], h: [0, 0, 0, 112, 112, 112], c: { 5: [[88, 18]], 6: [[88, 18]] } },
+  snr: { q: [88, 88, 88, 112, 120, 120], h: [0, 0, 0, 112, 120, 120], c: { 3: [[88, 18]], 4: [[88, 18]], 5: [[88, 18]], 6: [[88, 18]] } }
+};
+// Timpani tunings, low drum and high drum, and which one is home. From Level 4, one drum moves a whole step, so the interval grows from a 4th to a 5th.
+const DRUMS = [['G2', 'C3', 1], ['F2', 'C3', 0], ['G2', 'D3', 0], ['A2', 'E3', 0]];
+const isPerc = inst => ['mal', 'tim', 'snr'].includes(inst[5]);
 // ----------------------------
-const LET = 'CDEFGAB', NAT = [0, 2, 4, 5, 7, 9, 11], FIFTHS = { Ab: -4, Eb: -3, Bb: -2, F: -1, C: 0, G: 1, D: 2 };
+const LET = 'CDEFGAB', NAT = [0, 2, 4, 5, 7, 9, 11], FIFTHS = { Db: -5, Ab: -4, Eb: -3, Bb: -2, F: -1, C: 0, G: 1, D: 2, A: 3, E: 4 };
 const PC_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-const BARS = { '4/4': 48, '3/4': 36, '2/4': 24 };
+const BARS = { '4/4': 48, '3/4': 36, '2/4': 24, '2/2': 48, '6/8': 36, '5/4': 60, '7/4': 84 };
+// 5/4 is felt as 3 + 2, and 7/4 as 4 + 3. Every other meter is one group.
+const GROUPS = { '5/4': [['3/4', 0], ['2/4', 36]], '7/4': [['4/4', 0], ['3/4', 48]] };
+const beamOf = sig => sig === '6/8' ? 18 : sig === '2/2' ? 24 : 12;
+const sptOf = line => 60 / line.tempo / line.unit;           // seconds in one tick
 const pretty = s => s.replace('b', '♭').replace('#', '♯');
 const accIn = (l, n) => { const i = 'FCGDAEB'.indexOf(LET[l]); return n > 0 && i < n ? 1 : n < 0 && 6 - i < -n ? -1 : 0; };
 const midiOf = (d, a) => 12 * (Math.floor(d / 7) + 1) + NAT[d % 7] + a;      // d counts letter names up from C0, so middle C is 28
 const midiName = s => { const m = /^([A-G])(b?)(\d)$/.exec(s); return midiOf(LET.indexOf(m[1]) + 7 * +m[3], m[2] ? -1 : 0); };
 const nameOf = n => LET[n.d % 7] + (n.a < 0 ? 'b' : n.a > 0 ? '#' : '') + Math.floor(n.d / 7);
-const keysFor = (inst, level) => inst[4].slice(0, level).join(' ').split(' ');
-const metersFor = level => level === 1 ? ['2/4', '4/4'] : ['2/4', '3/4', '4/4'];
+const keysFor = (inst, level) => inst[4] ? inst[4].slice(0, level).join(' ').split(' ').filter(Boolean) : [];
+const metersFor = (level, inst) => ['2/4', '4/4'].concat(level > 1 ? ['3/4'] : [], level > 3 ? ['2/2'] : [], level > 4 || (inst && inst[5] === 'snr' && level > 2) ? ['6/8'] : [], level > 5 ? ['5/4', '7/4', 'mixed'] : []);
+const METER_NAME = { '2/2': 'cut time', mixed: 'changing meter' }, UNIT_NAME = { 6: 'eighth', 12: 'quarter', 18: 'dotted quarter', 24: 'half' };
+function tempoFor(inst, level, sig, R) { const t = TEMPO[inst[5]]; if (sig === '6/8') { const c = t.c[level]; return c[Math.floor(R() * c.length)]; } return sig === '2/2' ? [t.h[level - 1], 24] : [t.q[level - 1], 12]; }
 const concertOf = (inst, key) => PC_NAMES[(((NAT[LET.indexOf(key[0])] - (key[1] ? 1 : 0) + inst[2]) % 12) + 12) % 12];
 
 /* ---------------------------- rhythm ---------------------------------- */
-// Figures: [length, is a rest]. Where each may start: ticks into the bar, by meter.
-const FIG = { Q: [[12]], H: [[24]], W: [[48]], EE: [[6], [6]], DH: [[36]], DQE: [[18], [6]], S4: [[3], [3], [3], [3]], QR: [[12, 1]], HR: [[24, 1]] };
-const WHERE = { H: { '4/4': [0, 24], '3/4': [0, 12], '2/4': [0] }, W: { '4/4': [0] }, DH: { '4/4': [0, 12], '3/4': [0] }, DQE: { '4/4': [0, 24], '3/4': [0, 12], '2/4': [0] }, HR: { '4/4': [0, 24], '3/4': [12], '2/4': [] } };
-const WEIGHT = [{ Q: 5, H: 3, W: 0.8 }, { Q: 5, H: 2, W: 0.4, EE: 3.4, DH: 1.2 }, { Q: 4, H: 1.6, W: 0.3, EE: 2.6, DH: 0.6, DQE: 2.6, S4: 1.6, QR: 0.9, HR: 0.5 }];
-const len = f => FIG[f].reduce((a, e) => a + e[0], 0), isRest = f => f === 'QR' || f === 'HR';
-const fits = (f, pos, sig) => pos + len(f) <= BARS[sig] && (!WHERE[f] || (WHERE[f][sig] || []).includes(pos));
+// Figures: [length, is a rest, extras]. Extras: g = grace notes before it (1 is a flam, 2 is a drag), roll = strokes in the roll (0 is a long roll), k = sticking, x = accent.
+const g1 = { g: 1 }, g2 = { g: 2 }, X = { x: 1 }, stick = (t, first) => [...t].map((k, i) => [3, 0, i || !first ? { k } : { k, g: 1 }]);
+const FIG = { Q: [[12]], H: [[24]], W: [[48]], EE: [[6], [6]], DH: [[36]], DQE: [[18], [6]], S4: [[3], [3], [3], [3]], QR: [[12, 1]], HR: [[24, 1]],
+  ESS: [[6], [3], [3]], SSE: [[3], [3], [6]], DES: [[9], [3]], ER: [[6], [6, 1]], RE: [[6, 1], [6]], TRI: [[4], [4], [4]],
+  EQE: [[6], [12], [6]], EQQE: [[6], [12], [12], [6]], SES: [[3], [6], [3]], RS3: [[3, 1], [3], [3], [3]], QHQ: [[12], [24], [12]],
+  Dq: [[18]], Dh: [[36]], QEc: [[12], [6]], E3: [[6], [6], [6]], EREc: [[6], [6, 1], [6]], QRc: [[12], [6, 1]], ESSE: [[6], [3], [3], [6]], SSEE: [[3], [3], [6], [6]], DqR: [[18, 1]],
+  // Snare drum rudiments
+  FQ: [[12, 0, g1]], FE: [[6, 0, g1], [6]], DrQ: [[12, 0, g2]], DrE: [[6, 0, g2], [6]], R5: [[6, 0, { roll: 5 }], [6]], R9: [[12, 0, { roll: 9 }], [12]], R13: [[18, 0, { roll: 13 }], [6]], R17: [[24, 0, { roll: 17 }], [12]],
+  LH: [[24, 0, { roll: 0 }]], LDH: [[36, 0, { roll: 0 }]], LW: [[48, 0, { roll: 0 }]], C9: [[24, 0, { roll: 9 }], [24]], R7: [[12, 0, { roll: 7 }], [6]], LDq: [[18, 0, { roll: 0 }]],
+  PAR: stick('RLRR'), PARL: stick('LRLL'), FCUE: [[3, 0, g1], [3, 0, X], [3], [3], [12, 0, g1]], FACC: [[6, 0, { g: 1, k: 'R' }], [6, 0, { k: 'L' }], [6, 0, { k: 'R' }]],
+  SDT: [[6, 0, g2], [6, 0, X]], L25: [[3, 0, g2], [3], [6, 0, X]], RAT: [[4, 0, g2], [4], [4], [12, 0, X]], DPAR: stick('RLRLRR'), DDT: [[6, 0, g2], [6, 0, g2], [6, 0, X]], DRAT: [[12, 0, g2], [4, 0, g2], [4], [4], [12, 0, X]],
+  FPAR: stick('RLRR', 1), FTAP: [[3, 0, { g: 1, k: 'R' }], [3, 0, { k: 'R' }], [3, 0, { g: 1, k: 'L' }], [3, 0, { k: 'L' }]], TPAR: stick('RLRLRLRR') };
+// Where some figures may start: ticks into the bar, by meter. The rest may start on any beat they fit.
+const HALVES = { '4/4': [0, 24], '2/2': [0, 24], '3/4': [0, 12], '2/4': [0] };
+const WHERE = { H: HALVES, LH: HALVES, C9: { '2/2': [0], '4/4': [0] }, W: { '4/4': [0], '2/2': [0] }, LW: { '4/4': [0], '2/2': [0] }, DH: { '4/4': [0, 12], '3/4': [0], '2/2': [0] }, LDH: { '4/4': [0], '3/4': [0], '2/2': [0] }, DQE: HALVES, R13: HALVES, HR: { '4/4': [0, 24], '2/2': [0, 24], '3/4': [12], '2/4': [] },
+  EQE: { '4/4': [0, 24], '3/4': [0, 12], '2/4': [0], '2/2': [0, 24] }, EQQE: { '4/4': [0, 12], '3/4': [0] }, QHQ: { '2/2': [0] }, R17: { '4/4': [0], '3/4': [0] }, DRAT: { '4/4': [0], '3/4': [0] }, FCUE: HALVES, RAT: HALVES, TPAR: HALVES };
+const SIMPLE = [{ Q: 5, H: 3, W: 0.8 }, { Q: 5, H: 2, W: 0.4, EE: 3.4, DH: 1.2 }, { Q: 4, H: 1.6, W: 0.3, EE: 2.6, DH: 0.6, DQE: 2.6, S4: 1.6, QR: 0.9, HR: 0.5 },
+  { Q: 3, H: 1.2, W: 0.2, EE: 2, DH: 0.4, DQE: 1.7, S4: 1, ESS: 1.6, SSE: 1.5, DES: 1.7, QR: 0.7, HR: 0.3, ER: 0.7, RE: 0.6 },
+  { Q: 2.8, H: 1.1, W: 0.2, EE: 1.8, DH: 0.4, DQE: 1.5, S4: 0.9, ESS: 1.3, SSE: 1.2, DES: 1.3, TRI: 2.2, QR: 0.7, HR: 0.3, ER: 0.7, RE: 0.6 },
+  { Q: 2.4, H: 1, W: 0.2, EE: 1.5, DH: 0.4, DQE: 1.3, S4: 0.8, ESS: 1.1, SSE: 1, DES: 1.1, TRI: 1.4, EQE: 1.7, EQQE: 0.8, SES: 1, RS3: 0.8, QR: 0.6, HR: 0.3, ER: 0.6, RE: 0.6 }];
+const CUT = { Q: 4, H: 2.2, W: 0.5, EE: 2.4, DH: 0.9, DQE: 1.8, QR: 1, HR: 0.6 }, SIX = { Dq: 2.2, QEc: 3, E3: 3, Dh: 0.6, EREc: 0.7, QRc: 0.6, ESSE: 1, SSEE: 0.9 };
+const SNARE = [{ Q: 4, EE: 4, QR: 1.4, FQ: 1.4, FE: 1.2, R9: 1.6 },
+  { Q: 3.4, EE: 3.6, QR: 1.2, FQ: 1, FE: 1, R9: 1, R5: 1.4, LH: 1, LDH: 0.4, DrQ: 0.9, DrE: 1 },
+  { Q: 2.6, EE: 2.6, S4: 1.8, DQE: 1.3, QR: 0.9, HR: 0.3, ER: 0.9, RE: 0.7, FQ: 0.7, FE: 0.8, R5: 0.9, R9: 0.7, R13: 0.7, R17: 0.5, LH: 0.5, DrE: 0.7, PAR: 1, PARL: 0.4, FCUE: 0.8 },
+  { Q: 2.2, EE: 2, S4: 1.4, ESS: 1.5, SSE: 1.5, DES: 1.1, DQE: 0.9, QR: 0.8, ER: 0.8, RE: 0.6, FQ: 0.5, FE: 0.6, R5: 0.8, R9: 0.7, R13: 0.5, R17: 0.4, LH: 0.4, PAR: 0.7, FCUE: 0.6, SDT: 0.7, L25: 0.8, RAT: 0.7 },
+  { Q: 2, EE: 1.8, S4: 1.2, ESS: 1.3, SSE: 1.3, DES: 1, TRI: 1.7, DQE: 0.8, QR: 0.7, ER: 0.7, RE: 0.6, RS3: 0.7, FQ: 0.4, FE: 0.5, R5: 0.7, R9: 0.6, R13: 0.4, R17: 0.4, LH: 0.3, PAR: 0.6, FCUE: 0.5, SDT: 0.5, L25: 0.7, RAT: 0.7, DRAT: 0.5 },
+  { Q: 1.8, EE: 1.6, S4: 1, ESS: 1.1, SSE: 1.1, DES: 0.9, TRI: 1.2, EQE: 1.5, EQQE: 0.6, SES: 0.9, DQE: 0.7, QR: 0.7, ER: 0.7, RE: 0.6, RS3: 0.7, FE: 0.4, R5: 0.6, R9: 0.5, R17: 0.3, LH: 0.3, PAR: 0.4, FCUE: 0.4, L25: 0.6, RAT: 0.6, DRAT: 0.4, FPAR: 0.7, FTAP: 0.6, TPAR: 0.5 }];
+const SNARE_CUT = { Q: 4, EE: 3, H: 0.8, DQE: 1, QR: 1.2, HR: 0.4, FQ: 1.2, DrQ: 1, C9: 0.9, LH: 0.8, LW: 0.3 }, SNARE_SIX = { Dq: 1.2, QEc: 2.6, E3: 3, EREc: 0.8, QRc: 0.8, FACC: 1.6, R7: 1.4, LDq: 0.6 };
+// The figures one instrument may meet at one level in one meter, and how often.
+function menu(inst, level, sig) {
+  const f = inst[5], drum = f === 'snr';
+  if (sig === '2/2') return Object.assign({}, drum ? SNARE_CUT : CUT, level > 5 ? { QHQ: 1.6 } : {});
+  if (sig === '6/8') return Object.assign({}, drum ? SNARE_SIX : SIX, drum && level > 3 ? { ESSE: 0.9, DPAR: 0.9 } : {}, drum && level > 4 ? { DDT: 0.8 } : {}, level > 5 ? { DqR: 0.4 } : {});
+  if (drum) return SNARE[level - 1];
+  return level < 3 && (f === 'mal' || f === 'tim') ? Object.assign({ EE: 3 }, SIMPLE[level - 1]) : SIMPLE[level - 1];
+}
+const len = f => FIG[f].reduce((a, e) => a + e[0], 0), isRest = f => FIG[f].every(e => e[1]);
+function fits(f, pos, sig) {
+  if (GROUPS[sig]) { const g = GROUPS[sig].filter(x => x[1] <= pos).pop(); return fits(f, pos - g[1], g[0]); }
+  return pos + len(f) <= BARS[sig] && (sig !== '6/8' || pos % 18 === 0) && (!WHERE[f] || (WHERE[f][sig] || []).includes(pos));
+}
 const pickBy = (list, weight, R) => { let r = R() * list.reduce((a, x) => a + weight(x), 0); for (const x of list) if ((r -= weight(x)) <= 0) return x; return list[list.length - 1]; };
+// The note before the last one moves by step to the key note, so it can't be a long note that has to fit the chord.
+const ENDS = { '4/4': [['W'], ['Q', 'Q', 'H']], '2/4': [['H']], '2/2': [['W'], ['Q', 'Q', 'H'], ['Q', 'EE', 'H']], '6/8': [['Dh'], ['QEc', 'Dq']], '5/4': [['Q', 'Q', 'Q', 'H'], ['H', 'Q', 'H']], '7/4': [['H', 'H', 'Q', 'H'], ['H', 'Q', 'Q', 'DH']] };
+const SNARE_ENDS = { '4/4': [['Q', 'Q', 'Q', 'QR'], ['EE', 'Q', 'FQ', 'QR']], '3/4': [['Q', 'FQ', 'QR'], ['EE', 'Q', 'QR']], '2/4': [['FQ', 'QR'], ['Q', 'QR']], '2/2': [['Q', 'Q', 'FQ', 'QR']], '6/8': [['QEc', 'Dq'], ['E3', 'QRc']], '5/4': [['EE', 'Q', 'Q', 'FQ', 'QR']], '7/4': [['Q', 'Q', 'EE', 'Q', 'Q', 'FQ', 'QR']] };
+// The meter of every measure. Changing meter goes 4 4 3 4 (or another pair), so the pattern can be heard.
+function metersOf(sig, R) {
+  if (sig !== 'mixed') return Array(sig === '2/4' || sig === '2/2' ? 12 : sig === '7/4' ? 4 : 8).fill(sig);
+  const p = [['4/4', '3/4'], ['3/4', '2/4'], ['4/4', '2/4'], ['3/4', '4/4'], ['4/4', '5/4']], [a, b] = p[Math.floor(R() * p.length)];
+  return [a, a, b, a, a, a, b, a];
+}
 // The second phrase brings back the first phrase's opening rhythm, and measure 2 sometimes echoes measure 1. copy[b] = the measure it repeats.
-function writeRhythm(level, sig, R) {
-  const w = WEIGHT[level - 1], count = sig === '2/4' ? 12 : 8, end = { '4/4': [['W'], ['Q', 'Q', 'H'], ['H', 'H']], '3/4': level > 1 ? [['DH']] : [['H', 'Q']], '2/4': [['H']] }[sig], bars = [], copy = {};
-  const echo = R() < 0.45, back = R() < 0.85;
+function writeRhythm(inst, level, sigs, R) {
+  const count = sigs.length, last = sigs[count - 1], drum = inst[5] === 'snr', end = drum ? SNARE_ENDS[last] : last === '3/4' ? [['DH']] : ENDS[last], bars = [], copy = {};
+  const echo = R() < 0.45, back = R() < 0.85, open = level > 1 || !drum ? end : end.filter(e => !e.includes('H'));
   for (let b = 0; b < count; b++) {
-    if (b === count - 1) { bars.push(end[Math.floor(R() * end.length)]); break; }
+    const sig = sigs[b], w = menu(inst, level, sig);
+    if (b === count - 1) { bars.push(open[Math.floor(R() * open.length)]); break; }
     const from = b === 1 && echo ? 0 : back && (b === 4 || b === 5) ? b - 4 : b === 9 && echo ? 8 : -1;
-    if (from >= 0) { bars.push(bars[from].slice()); copy[b] = from; continue; }
+    if (from >= 0 && sigs[from] === sig) { bars.push(bars[from].slice()); copy[b] = from; continue; }
     const bar = [], rest = b % 4 === 3; let pos = 0;                // rest: the last measure of a phrase, which comes to rest on a longer note
     while (pos < BARS[sig]) {
-      const f = pickBy(Object.keys(w).filter(x => fits(x, pos, sig) && !(isRest(x) && (pos === 0 || isRest(bar[bar.length - 1])))), x => w[x] * (rest ? (len(x) >= 24 && !isRest(x) ? 4 : x === 'S4' || x === 'EE' ? 0.3 : 1) : 1), R);
+      const list = Object.keys(w).filter(x => fits(x, pos, sig) && !(isRest(x) && (pos === 0 || isRest(bar[bar.length - 1])))); if (!list.length) return null;
+      const f = pickBy(list, x => w[x] * (rest ? (len(x) >= 24 && FIG[x].length === 1 && !isRest(x) ? 4 : FIG[x].length > 2 || x === 'EE' ? 0.3 : 1) : 1), R);
       bar.push(f); pos += len(f);
     }
     bars.push(bar);
   }
   bars.copy = copy; return bars;
 }
-function rhythmOk(bars, level, sig) {
-  const all = bars.flat(), n = f => all.filter(x => x === f).length, notes = all.reduce((a, f) => a + (isRest(f) ? 0 : FIG[f].length), 0), text = bars.map(b => b.join()), kinds = new Set(text).size;
+function rhythmOk(bars, level, sig, inst) {
+  const all = bars.flat(), n = (...f) => all.filter(x => f.includes(x)).length, notes = all.reduce((a, f) => a + FIG[f].filter(e => !e[1]).length, 0), text = bars.map(b => b.join()), kinds = new Set(text).size, fam = inst[5];
   if (text.some((t, i) => i > 1 && t === text[i - 1] && t === text[i - 2]) || n('W') > 2 || kinds < (level === 1 && sig === '2/4' ? 2 : 3) || kinds > (bars.length === 12 ? 7 : 6)) return false;
+  if (fam === 'snr') {
+    // A phrase ends with a rest or a longer note. Every line has a roll and a rudiment to read.
+    if (bars.some((b, i) => { if (i % 4 !== 3) return false; const z = FIG[b[b.length - 1]]; return !(z[z.length - 1][1] || z[z.length - 1][0] >= 12); })) return false;
+    const x = all.flatMap(f => FIG[f]).filter(e => e[2]), rolls = x.filter(e => e[2].roll !== undefined).length, other = x.filter(e => e[2].g || e[2].k).length;
+    return notes >= 18 && notes <= 90 && rolls >= 1 && rolls <= 8 && other >= 1 && all.some(f => FIG[f].some(e => e[1])) && (level < 5 || sig === '2/2' || sig === '6/8' || n('TRI', 'RS3', 'RAT', 'DRAT', 'EQE', 'EQQE', 'SES') >= 1);
+  }
   // Every phrase comes to rest: its last measure ends with a half note or longer, or a note and then a rest.
-  if (bars.some((b, i) => { if (i % 4 !== 3) return false; const z = b[b.length - 1], y = b[b.length - 2]; return !(isRest(z) ? y && len(y) >= 12 && FIG[y].length === 1 : len(z) >= 24 && FIG[z].length === 1) && !(level === 1 && sig === '3/4'); })) return false;
+  const long = sig === '6/8' ? 18 : 24, one = f => FIG[f].filter(e => !e[1]).length === 1;
+  if (bars.some((b, i) => { if (i % 4 !== 3) return false; const z = b[b.length - 1], y = b[b.length - 2]; return !(isRest(z) ? y && len(y) >= 12 && one(y) : z === 'QRc' || len(z) >= long && FIG[z].length === 1) && !(level === 1 && sig === '3/4'); })) return false;
   if (level === 1) return notes >= 16 && n('H') >= 3 && n('Q') >= 6;
   if (level === 2) return notes >= 18 && notes <= 38 && n('EE') >= 3 && n('EE') <= 9 && (sig === '2/4' || n('DH') >= 1);
-  const rests = n('QR') + n('HR');
-  return notes >= 22 && notes <= 42 && n('DQE') >= 1 && n('DQE') <= 5 && n('S4') >= 1 && n('S4') <= 4 && n('EE') >= 1 && rests >= 1 && rests <= 4;
+  const rests = all.filter(f => FIG[f].some(e => e[1])).length;
+  if (level === 3) return notes >= 22 && notes <= 42 && n('DQE') >= 1 && n('DQE') <= 5 && n('S4') >= 1 && n('S4') <= 4 && n('EE') >= 1 && rests >= 1 && rests <= 4;
+  if (notes < 20 || notes > (sig === '7/4' ? 66 : 54) || rests < 1 || rests > (sig === '7/4' ? 9 : 6)) return false;
+  if (sig === '2/2') return n('EE') >= 2 && n('DQE', 'QHQ') >= 1 && (level < 6 || n('QHQ') >= 1);
+  if (sig === '6/8') return n('QEc') >= 2 && n('E3') >= 2 && n('ESSE', 'SSEE') <= 3;
+  return n('ESS', 'SSE') >= 1 && n('ESS', 'SSE', 'DES') >= (level === 4 ? 3 : 1) && n('ESS', 'SSE', 'S4', 'SES', 'RS3') <= (sig === '7/4' ? 10 : 7) && (level !== 5 || n('TRI') >= 2) && (level < 6 || n('EQE', 'EQQE', 'SES') >= 2);
 }
 
 /* ---------------------------- melody ---------------------------------- */
 // Tries many tunes for one rhythm and keeps the one with the best shape.
 // Simple progressions, one chord to a measure. Every line opens on I, pauses on V at the end of a phrase, and closes V to I.
 const OPEN = ['I IV I V', 'I I IV V', 'I V I V', 'I vi IV V', 'I IV ii V', 'I vi ii V'], MIDDLE = ['IV I ii V', 'vi IV I V', 'I IV ii V', 'V I IV V'], CLOSE = ['I IV V I', 'I ii V I', 'IV I V I', 'vi IV V I', 'vi ii V I', 'I vi V I'];
-function progression(measures, R) { const pick = a => a[Math.floor(R() * a.length)]; return [pick(OPEN), ...(measures > 8 ? [pick(MIDDLE)] : []), pick(CLOSE)].join(' ').split(' '); }
+function progression(measures, R) { const pick = a => a[Math.floor(R() * a.length)]; return measures === 4 ? pick(CLOSE.filter(c => c[0] === 'I' && c[1] === ' ')).split(' ') : [pick(OPEN), ...(measures > 8 ? [pick(MIDDLE)] : []), pick(CLOSE)].join(' ').split(' '); }
 function writeMelody(slots, inst, level, key, R, least = 5) {
   const fifth = FIFTHS[key], [lo, hi] = inst[3][level - 1].split(' ').map(midiName), tonic = LET.indexOf(key[0]), P = new Set();
   for (let d = 7; d < 56; d++) { const m = midiOf(d, accIn(d % 7, fifth)); if (m >= lo && m <= hi) P.add(d); }
-  const deg = d => ((d - tonic) % 7 + 7) % 7 + 1, N = slots.length, few = level < 3 || inst[6] === 'few', all = [...P], starts = all.filter(d => deg(d) === 1)      // every line begins on do
+  const deg = d => ((d - tonic) % 7 + 7) % 7 + 1, N = slots.length, few = level < 3 || level === 3 && inst[6] === 'few', all = [...P], starts = all.filter(d => deg(d) === 1)      // every line begins on do
  ;
   const plan = progression(slots[N - 1].bar + 1, R);
   let best = null, found = 0;
@@ -189,14 +267,15 @@ function writeMelody(slots, inst, level, key, R, least = 5) {
 }
 function tryMelody(slots, P, deg, starts, level, few, R, plan) {
   const N = slots.length, spots = slots.map((s, i) => i).filter(i => i > 0 && i < N - 1 && slots[i - 1].dur >= 12 && !slots[i].inside && slots[i].copy === undefined), skips = {};
-  const most = level === 1 ? 0 : few ? 2 : 4, want = level === 1 ? 0 : few ? 1 + Math.floor(R() * 2) : 2 + Math.floor(R() * 2);
-  for (let k = 0; k < want && spots.length; k++) { const i = spots.splice(Math.floor(R() * spots.length), 1)[0]; if (!skips[i - 1] && !skips[i + 1]) skips[i] = !few && R() < 0.4 ? 3 : 2; }
+  // Largest skip in letter names (2 is a 3rd, 7 an octave), and how many a line may have.
+  const top = level === 1 ? 0 : few ? 2 : level < 5 ? 3 : level === 5 ? 4 : 7, most = level === 1 ? 0 : few ? 2 : [4, 7, 8, 9][level - 3], want = level === 1 ? 0 : few ? 1 + Math.floor(R() * 2) : level === 3 ? 2 + Math.floor(R() * 2) : 3 + Math.floor(R() * 3), size = () => { if (few || R() < 0.55) return 2; return level < 5 || R() < 0.45 ? 3 : level === 5 || R() < 0.45 ? 4 : 5 + Math.floor(R() * 3); };
+  for (let k = 0; k < want && spots.length; k++) { const i = spots.splice(Math.floor(R() * spots.length), 1)[0]; if (!skips[i - 1] && !skips[i + 1]) skips[i] = level === 3 ? (!few && R() < 0.4 ? 3 : 2) : size(); }
   const out = [starts[Math.floor(R() * starts.length)]], fits = (d, i) => CHORD[plan[slots[i].bar]].includes(deg(d)); let dir = R() < 0.65 ? 1 : -1, same = 0, used = 0;
   const add = (i, free) => {
     const at = out[i - 1], s = slots[i]; let next;
     if (s.copy !== undefined && !free) { const step = out[s.copy] - out[s.copy - 1]; next = at + step; if (step) dir = Math.sign(step); same = step ? 0 : same + 1; if (Math.abs(step) > 1) { used++; dir = -dir; } }      // the same shape as the measure it echoes, from a new starting note
     else if (skips[i]) {
-      const o = [1, -1].map(q => at + q * skips[i]).filter(d => P.has(d) && !(skips[i] === 3 && [4, 7].includes(deg(d)) && [4, 7].includes(deg(at)))); if (!o.length) return false;
+      const o = [1, -1].map(q => at + q * skips[i]).filter(d => P.has(d) && !(skips[i] === 3 && [4, 7].includes(deg(d)) && [4, 7].includes(deg(at))) && (skips[i] < 4 || fits(d, i))); if (!o.length) return false;
       next = o[Math.floor(R() * o.length)]; dir = next > at ? -1 : 1; same = 0; used++;          // turn back after a skip
     } else if (!s.quick && !skips[i - 1] && same < 1 && i < N - 1 && R() < 0.1) { next = at; same++; }
     else { if (!skips[i - 1] && R() < (s.inside ? 0.08 : 0.2)) dir = -dir; if (!P.has(at + dir)) dir = -dir; next = at + dir; same = 0; }
@@ -222,7 +301,7 @@ function tryMelody(slots, P, deg, starts, level, few, R, plan) {
     if (!ok) return null; i = end;
   }
   const leaps = out.slice(1).map((d, i) => Math.abs(d - out[i])).filter(v => v > 1);
-  if (level > 1 && !leaps.length || leaps.length > most || leaps.some(v => v > (few ? 2 : 3)) || deg(out[N - 1]) !== 1 || Math.abs(out[N - 1] - out[N - 2]) !== 1) return null;      // ends on the key note, by step
+  if (level > 1 && !leaps.length || leaps.length > most || leaps.some(v => v > top) || deg(out[N - 1]) !== 1 || Math.abs(out[N - 1] - out[N - 2]) !== 1) return null;      // ends on the key note, by step
   return tonal(out, slots, deg) ? out : null;
 }
 // The ear has to know the key right away: every line begins on do, and the opening measure leans on 1, 3 and 5.
@@ -268,48 +347,78 @@ function shape(t, slots, deg, all, plan) {
   for (let i = 1; i < N; i++) if (deg(t[i - 1]) === 7 && slots[i - 1].dur >= 12 && t[i] < t[i - 1] && !(i > 1 && t[i - 2] > t[i - 1])) v -= 0.4;      // 7 wants to rise to 1
   return v;
 }
+// One or two notes a line (Level 4), or three to five (Levels 5 and 6), move a half step on the way to their neighbor.
+function alter(notes, line, inst, level, R) {
+  const [lo, hi] = inst[3][level - 1].split(' ').map(midiName), goal = level === 4 ? 1 + Math.floor(R() * 2) : 3 + Math.floor(R() * 3), left = notes.map((n, i) => i).slice(1, -1), out = []; let made = 0;
+  while (left.length && made < goal) {
+    const i = left.splice(Math.floor(R() * left.length), 1)[0], a = notes[i - 1], n = notes[i], b = notes[i + 1]; if (n.fig === 'S4' && n.pos % 12) continue;
+    const by = b.d === n.d + 1 ? 1 : b.d === n.d - 1 ? -1 : 0, m = n.midi - inst[2]; if (!by || Math.abs(a.d - n.d) > 2 || a.acc || b.acc || Math.abs(b.midi - n.midi) !== 2 || Math.abs(n.a + by) > 1 || (n.a + by > 0 ? 'EB' : n.a + by < 0 ? 'CF' : '').includes(LET[n.d % 7]) && n.a + by || m + by < lo || m + by > hi) continue;
+    if (notes.some(x => x !== n && x.d % 7 === n.d % 7 && Math.abs(x.t - n.t) < BARS[line.meters[n.bar]] && (x.bar === n.bar || x.d === n.d))) continue;      // the same letter close by would need a reminder
+    n.a += by; n.midi += by; n.acc = n.a === 0 ? 'n' : n.a > 0 ? 's' : 'b'; made++;
+  }
+  return made;
+}
+// Timpani: two drums. Quick notes stay on one drum, and the line begins and ends on the home note.
+function drumLine(notes, drums, R) {
+  const [lo, hi, home] = drums, d = [lo, hi].map(s => LET.indexOf(s[0]) + 7 * +s[1]), at = []; let now = home;
+  notes.forEach((n, i) => { if (n.copy !== undefined) now = at[n.copy]; else if (i && !(n.inside && n.dur < 6) && R() < (n.pos === 0 || n.dur >= 12 ? 0.55 : 0.3)) now = 1 - now; if (!i || i === notes.length - 1) now = home; at.push(now); n.drum = now; n.d = d[now]; n.a = 0; n.midi = midiOf(n.d, 0); });
+  const share = at.filter(v => v === home).length / at.length; return share > 0.3 && share < 0.75 && at.some((v, i) => i && v !== at[i - 1]);
+}
 // A brand-new line for this instrument and level. R is the random source.
 function makeLine(inst, level, R = Math.random) {
-  const pick = a => a[Math.floor(R() * a.length)], key = pick(keysFor(inst, level)), sig = pick(metersFor(level));
+  const pick = a => a[Math.floor(R() * a.length)], fam = inst[5], all = metersFor(level, inst), fresh = { 4: ['2/2'], 5: ['6/8'], 6: ['5/4', '7/4', 'mixed'] }[level] || (fam === 'snr' && level === 3 ? ['6/8'] : []);
+  const key = inst[4] ? pick(keysFor(inst, level)) : '', sig = fresh.length && R() < 0.4 ? pick(fresh) : pick(all), meters = metersOf(sig, R), [tempo, unit] = tempoFor(inst, level, sig, R), drums = fam === 'tim' ? (level < 4 ? DRUMS[0] : pick(DRUMS.slice(1))) : null;
   const began = Date.now();      // on a slow Chromebook, settle for a plainer tune rather than keep the student waiting
   for (let t = 0; t < 4000; t++) {
-    const bars = writeRhythm(level, sig, R);
-    if (!rhythmOk(bars, level, sig)) continue;
-    const events = []; let abs = 0;
-    bars.forEach((b, bi) => { let pos = 0; b.forEach(f => FIG[f].forEach((e, k) => { events.push({ bar: bi, pos, t: abs + pos, dur: e[0], rest: !!e[1], fig: f, inside: k > 0, quick: f === 'S4' }); pos += e[0]; })); abs += BARS[sig]; });
+    const bars = writeRhythm(inst, level, meters, R);
+    if (!bars || !rhythmOk(bars, level, sig, inst)) continue;
+    const events = [], at = []; let abs = 0;
+    bars.forEach((b, bi) => { let pos = 0; at.push(abs); b.forEach(f => FIG[f].forEach((e, k) => { events.push(Object.assign({ bar: bi, pos, t: abs + pos, dur: e[0], rest: !!e[1], fig: f, inside: k > 0, quick: e[0] < 6 }, e[2] ? { more: e[2] } : {})); pos += e[0]; })); abs += BARS[meters[bi]]; });
     const notes = events.filter(e => !e.rest);
     notes.forEach((n, i) => { n.phraseEnd = n.bar % 4 === 3 && (!notes[i + 1] || notes[i + 1].bar !== n.bar); n.i = i; });
     // Inside a repeated measure (or pair of measures), notes keep the shape of the original. The first note is free, so it can start higher or lower.
     notes.forEach((n, i) => { const from = bars.copy[n.bar], opens = !notes[i - 1] || notes[i - 1].bar !== n.bar; if (from === undefined || (opens && n.bar !== 5)) return; const m = notes.find(x => x.bar === from && x.pos === n.pos); if (m && m.i > 0) n.copy = m.i; });
-    const tune = writeMelody(notes, inst, level, key, R, t < 200 && Date.now() - began < 600 ? 5 : t < 1200 ? 2 : -3);
-    if (!tune) continue;
-    notes.forEach((n, i) => { Object.assign(n, tune.line[i]); n.i = i; n.midi = midiOf(n.d, n.a) + inst[2]; n.slur = false; });      // slur: joined to the next note
+    const line = { inst, level, key, fifth: key ? FIFTHS[key] : 0, concert: key ? concertOf(inst, key) : '', sig, meters, at, drums, tempo, unit, bars: bars.length, barTicks: BARS[meters[0]], ticks: abs, events, notes, slurs: [] };
+    if (fam === 'snr') notes.forEach(n => { n.d = 35; n.a = 0; n.midi = 0; });
+    else if (fam === 'tim') { if (!drumLine(notes, drums, R)) continue; }
+    else {
+      const tune = writeMelody(notes, inst, level, key, R, t < 200 && Date.now() - began < 600 ? 5 : t < 1200 ? 2 : -3);
+      if (!tune) continue;
+      line.plan = tune.plan; notes.forEach((n, i) => { Object.assign(n, tune.line[i]); n.midi = midiOf(n.d, n.a) + inst[2]; });
+      if (level > 3 && !alter(notes, line, inst, level, R)) continue;
+    }
+    notes.forEach((n, i) => { n.i = i; n.slur = false; });      // slur: joined to the next note
+    // Rolls: long notes on mallets from Level 3 and on timpani from Level 1. Dotted quarters join in at Level 5.
+    if (fam === 'tim' || fam === 'mal' && level > 2) { const can = notes.filter(n => n.dur >= 24 && !(fam === 'mal' && n.dur === 36 && level < 5) || level > 4 && n.dur === 18); can.forEach(n => { if (R() < 0.75) n.more = { roll: 0 }; }); if (can.length && !can.some(n => n.more)) can[0].more = { roll: 0 }; }
     const next = n => { const e = events[events.indexOf(n) + 1]; return e && !e.rest ? e : null; };
     let slurs = [];
-    if (level === 3) {      // simple slurs, kept inside the measure
-      const goal = 3 + Math.floor(R() * 3), from = notes.filter(n => n.pos % 12 === 0);
+    if (level > 2 && !isPerc(inst)) {      // slurs stay inside the measure in Level 3, and may cross a bar line after that
+      const goal = level === 3 ? 3 + Math.floor(R() * 3) : 4 + Math.floor(R() * 4), on = beamOf(meters[0]), from = notes.filter(n => n.pos % Math.min(on, level > 4 && on === 12 ? 6 : on) === 0), same = (a, c) => c.bar === a.bar || level > 3 && c.bar === a.bar + 1 && a.bar % 2 === 0;
       while (slurs.length < goal && from.length) {
-        const a = from.splice(Math.floor(R() * from.length), 1)[0], size = a.fig === 'S4' ? pick([2, 4]) : pick([2, 2, 3, 4]); let b = a, k = 1;
-        while (k < size) { const c = next(b); if (!c || c.bar !== a.bar || c.d === b.d) break; b = c; k++; }
-        if (k < 2 || (b.fig === 'S4' && a.fig !== 'S4') || slurs.some(s => a.i <= s[1] + 0 && b.i >= s[0])) continue;
+        const a = from.splice(Math.floor(R() * from.length), 1)[0], size = a.fig === 'S4' ? pick([2, 4]) : pick(level > 4 ? [2, 2, 3, 3, 4, 5, 6] : [2, 2, 3, 4]); let b = a, k = 1;
+        while (k < size) { const c = next(b); if (!c || !same(a, c) || c.d === b.d) break; b = c; k++; }
+        if (k < 2 || (b.fig === 'S4' && a.fig !== 'S4' && b.pos % 12 < 9) || slurs.some(s => a.i <= s[1] + 0 && b.i >= s[0])) continue;
         slurs.push([a.i, b.i]);
       }
-      if (slurs.length < 3) continue;
+      if (slurs.length < 3 || level === 4 && t < 60 && !slurs.some(([a, b]) => notes[a].bar !== notes[b].bar)) continue;
       slurs.forEach(([a, b]) => { for (let i = a; i < b; i++) notes[i].slur = true; });
     }
-    const dyn = [{ bar: 0, mark: 'mf' }];
-    if (level === 3) { dyn[0].mark = pick(['p', 'mf', 'f']); for (let b = 4; b < bars.length; b += 4) dyn.push({ bar: b, mark: pick(['p', 'mf', 'f'].filter(m => m !== dyn[dyn.length - 1].mark)) }); }
-    return { inst, level, key, plan: tune.plan, fifth: FIFTHS[key], concert: concertOf(inst, key), sig, tempo: inst[5][level - 1], bars: bars.length, barTicks: BARS[sig], ticks: abs, events, notes, slurs: slurs.sort((a, b) => a[0] - b[0]), dyn };
+    line.slurs = slurs.sort((a, b) => a[0] - b[0]);
+    // Dynamics: winds add p and f at Level 3, percussion at Level 4. mp joins at Level 5, and cresc. and decresc. at Level 6.
+    const marks = level > 4 ? ['p', 'mp', 'mf', 'f'] : ['p', 'mf', 'f'], dyn = line.dyn = [{ bar: 0, mark: 'mf' }];
+    if (level > (isPerc(inst) ? 3 : 2)) { dyn[0].mark = pick(marks); for (let gap = bars.length > 4 ? 4 : 2, b = gap; b < bars.length; b += gap) { const was = dyn[dyn.length - 1].mark, mark = pick(marks.filter(m => m !== was)); dyn.push({ bar: b, mark, hair: level > 5 ? (marks.indexOf(mark) > marks.indexOf(was) ? '<' : '>') : '' }); } }
+    return line;
   }
   throw new Error('No line for ' + inst[0]);
 }
 // One line of plain text for the workbook: (C5:12 D5:12) is a slur, r12 a quarter rest, [f] a dynamic.
 function textOf(line) {
-  let bar = -1;
+  let bar = -1; const drum = line.inst[5] === 'snr';
   return line.events.map(e => {
-    let s = ''; if (e.bar !== bar) { bar = e.bar; const d = line.dyn.find(x => x.bar === bar); s = (bar ? '| ' : '') + (d ? `[${d.mark}] ` : ''); }
+    let s = ''; if (e.bar !== bar) { bar = e.bar; const d = line.dyn.find(x => x.bar === bar), m = line.meters[bar]; s = (bar ? '| ' : '') + (d ? `[${d.hair || ''}${d.mark}] ` : '') + (bar && m !== line.meters[bar - 1] ? `{${m}} ` : ''); }
     if (e.rest) return s + 'r' + e.dur;
-    return s + (line.slurs.some(x => x[0] === e.i) ? '(' : '') + nameOf(e) + ':' + e.dur + (line.slurs.some(x => x[1] === e.i) ? ')' : '');
+    const x = e.more || {}, extra = (x.g === 1 ? 'flam' : x.g === 2 ? 'drag' : '') + (x.roll ? 'roll' + x.roll : x.roll === 0 ? 'roll' : '') + (x.k || '') + (x.x ? 'accent' : '');
+    return s + (line.slurs.some(x => x[0] === e.i) ? '(' : '') + (drum ? 'x' : nameOf(e)) + ':' + e.dur + (extra ? '.' + extra : '') + (line.slurs.some(x => x[1] === e.i) ? ')' : '');
   }).join(' ');
 }
 
@@ -407,13 +516,14 @@ function match(want, got, beat) {
   while (i || j) { const b = B[i][j]; if (b === 1) { pair[i - 1] = j - 1; i--; j--; } else if (b === 2) i--; else j--; }
   return pair;
 }
-// The sight-reading rubric: 4 is 95% or higher (19 right for every mistake), 3 is 90% (9), 2 is 80% (4). Notes and rhythm are scored apart and never added.
-const points = (right, wrong) => right >= 19 * wrong ? 4 : right >= 9 * wrong ? 3 : right >= 4 * wrong ? 2 : 1;
+// The sight-reading rubric: 4 is 95% or higher (19 right for every mistake), 3.5 is 90% (9), 3 is 80% (4), 2 is 70%. Notes and rhythm are scored apart and never added.
+const points = (right, wrong) => right >= 19 * wrong ? 4 : right >= 9 * wrong ? 3.5 : right >= 4 * wrong ? 3 : 3 * right >= 7 * wrong ? 2 : 1;
 const percent = (right, wrong) => Math.floor(100 * right / Math.max(1, right + wrong));
 
 // Scores one take. zero = where beat 1 of the line falls in the recording, in seconds, after the delays the browser reports.
 async function scoreTake(raw, rawRate, line, zero, onProgress) {
-  const spt = 60 / line.tempo / 12, beat = 12 * spt, { x, rate } = shrink(raw, rawRate), notes = line.notes, shortest = Math.min(...notes.map(n => n.dur)) * spt;
+  if (isPerc(line.inst)) return scoreStrikes(raw, rawRate, line, zero, onProgress);
+  const spt = sptOf(line), beat = Math.max(12 * spt, 0.4), { x, rate } = shrink(raw, rawRate), notes = line.notes, shortest = Math.min(...notes.map(n => n.dur)) * spt;
   const low = Math.max(28, 440 * Math.pow(2, (Math.min(...notes.map(n => n.midi)) - 5 - 69) / 12));
   const inLine = list => list.map(h => ({ ...h, start: h.start - zero, end: h.end - zero })).filter(h => h.start > -0.6 * beat && h.start < line.ticks * spt + 0.3);
   let { notes: all, env, loud } = await hear(x, rate, low, shortest, onProgress), got = inLine(all);
@@ -492,9 +602,102 @@ async function scoreTake(raw, rawRate, line, zero, onProgress) {
     const wantHow = n.slur ? 'slurred' : 'tongued'; art[wantHow][1]++; if (how === wantHow) art[wantHow][0]++; m.art = how;
   });
   out.art = art;
-  if (line.level > 2) {
+  if (line.dyn.length > 1) {
     const db = line.dyn.map((d, k) => { const to = line.dyn[k + 1] ? line.dyn[k + 1].bar : 99, v = []; notes.forEach((n, i) => { if (n.bar >= d.bar && n.bar < to && marks[i].j !== undefined) { const g = h[marks[i].j]; v.push(middle(span(g.start + 0.03, Math.max(g.start + 0.05, g.end - 0.03)))); } }); return v.length > 2 ? 20 * Math.log10(middle(v) + 1e-7) : null; });
-    const rank = { p: 0, mf: 1, f: 2 };
+    const rank = { p: 0, mp: 1, mf: 2, f: 3 };
+    out.dyn = line.dyn.slice(1).map((d, k) => { const a = db[k], b = db[k + 1], up = rank[d.mark] > rank[line.dyn[k].mark]; return { from: line.dyn[k].mark, to: d.mark, bar: d.bar, db: a === null || b === null ? null : Math.round((b - a) * 10) / 10, heard: a !== null && b !== null && (up ? b - a : a - b) >= SET.louder }; });
+  }
+  return out;
+}
+
+/* ---------------------------- hearing drums and mallets ----------------------------------
+   A struck note is found by its attack: a sudden jump in the sharp, high part of the sound. Then mallets are matched to a pitch, and timpani to the low or high drum. */
+const WINDOWS = {};
+function strengthAt(x, rate, at, n, hz) {      // how strong one pitch is in a short slice
+  if (at < 0) at = 0; if (at + n > x.length) n = x.length - at; if (n < 64) return 0;
+  const w = WINDOWS[n] || (WINDOWS[n] = Float32Array.from({ length: n }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n))), c = 2 * Math.cos(2 * Math.PI * hz / rate); let a = 0, b = 0;
+  for (let i = 0; i < n; i++) { const v = x[at + i] * w[i] + c * a - b; b = a; a = v; }
+  return Math.sqrt(Math.max(0, a * a + b * b - c * a * b)) * 2 / n;
+}
+// A small FFT (n is a power of 2). Fills mag with the strength of each frequency.
+function spectrum(re, im, mag) {
+  const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; } } im.fill(0);
+  for (let l = 2; l <= n; l <<= 1) { const h = l >> 1, a = -2 * Math.PI / l, cr = Math.cos(a), ci = Math.sin(a); for (let i = 0; i < n; i += l) { let wr = 1, wi = 0; for (let k = i; k < i + h; k++) { const xr = re[k + h] * wr - im[k + h] * wi, xi = re[k + h] * wi + im[k + h] * wr; re[k + h] = re[k] - xr; im[k + h] = im[k] - xi; re[k] += xr; im[k] += xi; const t = wr * cr - wi * ci; wi = wr * ci + wi * cr; wr = t; } } }
+  for (let k = 0; k < mag.length; k++) mag[k] = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+}
+// Every attack in a take: [{t, v}] in seconds, with how hard it was. An attack is a moment when many frequencies grow at once, even over a note that is still ringing.
+// Attacks closer than about 45 ms (a flam) become one, at the louder of the two.
+function strikes(x, rate) {
+  const n = 1024, hop = Math.round(rate * 0.005), F = Math.max(0, Math.floor((x.length - n) / hop)), K = Math.min(n / 2, Math.floor(9000 / rate * n)), win = Float32Array.from({ length: n }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)), re = new Float32Array(n), im = new Float32Array(n), mags = [], power = new Float32Array(F);
+  for (let f = 0; f < F; f++) { for (let i = 0; i < n; i++) re[i] = x[f * hop + i] * win[i]; const m = new Float32Array(K); spectrum(re, im, m); mags.push(m); let s = 0; for (let k = 2; k < K; k++) s += m[k] * m[k]; power[f] = Math.sqrt(s) / n * 2; }
+  const sorted = Array.from(power).sort((a, b) => a - b), loud = sorted[Math.floor(F * 0.98)] || 0, quiet = sorted[Math.floor(F * 0.1)] || 0, floorOf = Math.max(loud * n / 2 * 0.003, quiet * n / 2 * 0.12, 1e-9), flux = new Float32Array(F);
+  for (let f = 3; f < F; f++) { const a = mags[f], b = mags[f - 3]; let s = 0; for (let k = 3; k < K; k++) { const was = Math.max(b[k - 1], b[k], b[k + 1] || 0), d = Math.log((a[k] + floorOf) / (was + floorOf)); if (d > 0) s += d; } flux[f] = s / K; }
+  const top = Array.from(flux).sort((a, b) => a - b)[Math.floor(F * 0.985)] || 0, raw = [];
+  // the exact moment: where the sharp part of the sound jumps the most, near the middle of that slice
+  const edge = t => { const w = Math.round(rate * 0.002), from = Math.max(w * 4, Math.round((t - 0.02) * rate)), to = Math.min(x.length - w - 1, Math.round((t + 0.022) * rate)); let best = -1, at = t; const e = i => { let s = 0; for (let j = i; j < i + w; j++) { const d = x[j] - x[j - 1]; s += d * d; } return Math.sqrt(s / w); }; let p1 = e(from - w * 3), p2 = e(from - w * 2), p3 = e(from - w); for (let i = from; i < to; i += w) { const v = e(i), r = v - Math.max(p2, p3, p1); if (r > best) { best = r; at = i / rate; } p1 = p2; p2 = p3; p3 = v; } return at; };
+  for (let f = 4; f < F - 4; f++) {
+    const v = flux[f]; if (v < flux[f - 1] || v <= flux[f + 1] || v < flux[f - 2] || v < flux[f + 2] || v < 0.2 * top) continue;
+    const near = Array.from(flux.subarray(Math.max(0, f - 40), Math.min(F, f + 40))).sort((a, b) => a - b); if (v < 2.2 * near[Math.floor(near.length * 0.45)]) continue;
+    raw.push({ t: edge((f * hop + n / 2 - hop) / rate), v: Math.max(power[f], power[f + 1], power[f + 2], power[f + 3] || 0), f: v });
+  }
+  const out = []; for (const s of raw) { const l = out[out.length - 1]; if (l && s.t - l.t < 0.045) { if (s.v > 1.15 * l.v) { l.t = s.t; l.v = s.v; } } else out.push({ ...s }); }
+  return { list: out, loud };
+}
+const hzOf = m => 440 * Math.pow(2, (m - 69) / 12);
+// The bar that was just struck: the pitch that grew the most, allowing for the last note still ringing. Overtones are traced down to the note itself.
+function malletPitch(x, rate, t, room) {
+  const L = Math.round(rate * Math.max(0.045, Math.min(0.11, room - 0.012))), a = Math.round((t + 0.006) * rate), b = Math.round((t - 0.012) * rate) - L, grow = new Float32Array(61); let top = 0;
+  for (let i = 0; i < 61; i++) { const hz = hzOf(48 + i); if (hz > rate * 0.45) break; grow[i] = Math.max(0, strengthAt(x, rate, a, L, hz) - (b > 0 ? 0.8 * strengthAt(x, rate, b, L, hz) : 0)); if (grow[i] > grow[top]) top = i; }
+  for (const down of [28, 24, 19, 12]) { const i = top - down; if (i >= 0) for (const q of [i, i - 1, i + 1]) if (q >= 0 && grow[q] > 0.22 * grow[top] && grow[q] >= Math.max(grow[q - 1] || 0, grow[q + 1] || 0)) return 48 + q; }
+  return 48 + top;
+}
+// The sound of one drum as 26 numbers, one for each half step from low D. The room and the microphone change them, so each student's drums are heard first.
+function drumPrint(x, rate, t, room) {
+  const L = Math.round(rate * Math.max(0.06, Math.min(0.2, room - 0.012))), a = Math.round((t + 0.008) * rate), b = Math.round((t - 0.012) * rate) - L;
+  const v = Array.from({ length: 30 }, (_, i) => Math.max(0, strengthAt(x, rate, a, L, hzOf(38 + i)) - (b > 0 ? 0.7 * strengthAt(x, rate, b, L, hzOf(38 + i)) : 0))), n = Math.hypot(...v) || 1;
+  return v.map(q => Math.sqrt(q / n));
+}
+const alike = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0) / (Math.hypot(...a) * Math.hypot(...b) || 1);
+// Which drum? Compared with the two sample strokes, or by the low drum's own pitch when there are none.
+function whichDrum(x, rate, t, room, line) {
+  const len = Math.max(0.06, Math.min(0.2, Math.round(room * 50) / 50)), p = drumPrint(x, rate, t, len), s = line.samples;
+  // each sample stroke is measured over the same length of sound as the note it is compared with
+  if (s) { const of = q => (q.prints = q.prints || {})[len] || (q.prints[len] = drumPrint(q.x, q.rate, q.t, len)); return alike(p, of(s[0])) >= alike(p, of(s[1])) ? 0 : 1; }
+  const [lo, hi] = line.drums.slice(0, 2).map(d => midiName(d) - 38), near = i => Math.max(p[i - 1] || 0, p[i], p[i + 1] || 0); return near(lo) > 0.6 * near(hi) ? 0 : 1;
+}
+// Scores drums and mallets. Rolls and rudiments are for the director to judge: strokes inside a roll and grace notes are left out.
+async function scoreStrikes(x, rate, line, zero, onProgress) {
+  const spt = sptOf(line), beat = Math.max(12 * spt, 0.4), notes = line.notes, fam = line.inst[5], at = n => n.t * spt, S = strikes(x, rate); if (onProgress) onProgress(0.3);
+  let all = S.list.map(s => ({ start: s.t - zero, end: s.t - zero, v: s.v, midi: 0 })).filter(s => s.start > -0.6 * beat && s.start < line.ticks * spt + 0.3);
+  if (S.loud < 0.0006 || all.length < Math.min(4, notes.length / 4)) return { heard: false, loud: S.loud };
+  // Every note late by the same small amount is the Chromebook's delay, so it is taken out before scoring.
+  let best = { v: -1, d: 0 }; for (let d = -0.05; d <= SET.maxDelay + 0.001; d += 0.01) { const v = notes.reduce((a, n) => a + Math.max(0, ...all.map(s => 1 - Math.abs(s.start - at(n) - d) / 0.09)), 0) - Math.abs(d); if (v > best.v) best = { v, d }; }
+  const close = notes.map(n => all.map(s => s.start - at(n)).sort((a, b) => Math.abs(a - best.d) - Math.abs(b - best.d))[0]), tight = close.filter(v => Math.abs(v - best.d) < 0.3 * beat), m = middle(tight);
+  const delay = tight.length && close.filter(v => Math.abs(v - m) <= 0.1).length >= 0.6 * close.length ? Math.max(-0.06, Math.min(SET.maxDelay, m)) : 0;
+  const rolled = n => n.more && n.more.roll !== undefined, near = (t, w) => all.some(s => Math.abs(s.start - delay - t) < w);
+  all = all.filter(s => { const t = s.start - delay; return !notes.some(n => { const a = at(n), z = a + n.dur * spt, g = (n.more && n.more.g) || 0; return rolled(n) && t > a + 0.05 && t < z - Math.min(0.07, 0.3 * n.dur * spt) || rolled(n) && t > a + 0.05 && t < z && all.some(q => q !== s && Math.abs(q.start - delay - z) < z - t) || g && t > a - 0.15 && t < a - 0.03 && near(a, 0.045); }); });
+  all.forEach((s, i) => { const next = S.list.find(q => q.t - zero > s.start + 0.02), room = next ? next.t - zero - s.start : 0.3; s.midi = fam === 'mal' ? malletPitch(x, rate, s.start + zero, room) : fam === 'tim' ? midiName(line.drums[whichDrum(x, rate, s.start + zero, room, line)]) : 0; }); if (onProgress) onProgress(0.9);
+  // Bells sound two octaves above the page and a xylophone one, so either is right. An octave below is not.
+  const run = shift => { const h = all.map(g => ({ ...g, midi: g.midi - shift })), pair = match(notes.map(n => ({ midi: n.midi, at: at(n) + delay })), h, beat); return { h, pair, hits: pair.filter((j, i) => j >= 0 && h[j].midi === notes[i].midi).length }; };
+  let r = run(0), octave = 0; if (fam === 'mal') for (const o of [12, 24, -12]) { const q = run(o); if (q.hits > r.hits * 1.3 + 2) { r = q; octave = o; } }
+  const { h, pair } = r, used = new Set(pair.filter(j => j >= 0));
+  const marks = notes.map((n, i) => {
+    const j = pair[i], was = notes[i - 1];
+    // The note that ends a numbered roll runs straight out of it, so any stroke near the right moment will do.
+    if (j < 0 && was && was.more && was.more.roll > 0 && S.list.some(q => Math.abs(q.t - zero - delay - at(n)) < 0.12)) return { late: 0, note: 'right', heard: n.midi, time: 'right' };
+    if (j < 0) return { note: 'missed', time: 'missed' };
+    const late = h[j].start - delay - at(n), before = i ? n.t - notes[i - 1].t : 99, after = i < notes.length - 1 ? notes[i + 1].t - n.t : 99, win = Math.min(SET.onTime, 0.42 * Math.min(before, after) * spt);
+    return { j, late, note: h[j].midi !== n.midi ? 'wrong' : octave < 0 ? 'octave' : 'right', heard: h[j].midi, time: Math.abs(late) <= win ? 'right' : late < 0 ? 'early' : 'late' };
+  });
+  const extras = h.map((g, j) => ({ ...g, j })).filter(g => !used.has(g.j) && g.start - delay > -0.3 * beat).map(g => ({ t: (g.start - delay) / spt, midi: g.midi })), count = (k, v) => marks.filter(q => q[k] === v).length, right = count('note', 'right'), onTime = count('time', 'right');
+  const every = close.filter(v => Math.abs(v) < beat), out = { heard: true, marks, extras, octave: Math.min(0, octave), delay: Math.round(delay * 1000), behind: Math.round(middle(every) * 1000), perc: true,
+    notes: { right, wrong: count('note', 'wrong') + count('note', 'octave'), missed: count('note', 'missed'), extra: extras.length },
+    rhythm: { right: onTime, early: count('time', 'early'), late: count('time', 'late'), length: 0, missed: count('time', 'missed'), extra: extras.length }, art: { tongued: [0, 0], slurred: [0, 0] } };
+  const bad = notes.length - right + extras.length, off = notes.length - onTime + extras.length;
+  Object.assign(out.notes, { pct: percent(right, bad), pts: points(right, bad) }); Object.assign(out.rhythm, { pct: percent(onTime, off), pts: points(onTime, off) });
+  if (fam === 'snr') out.notes = null;      // no pitches, so snare is scored on rhythm alone
+  if (line.dyn.length > 1) {
+    const gapBars = line.dyn[1].bar, db = line.dyn.map(d => { const v = []; notes.forEach((n, i) => { if (n.bar >= d.bar && n.bar < d.bar + gapBars && marks[i].j !== undefined && !rolled(n)) v.push(h[marks[i].j].v); }); return v.length > 2 ? 20 * Math.log10(middle(v) + 1e-7) : null; }), rank = { p: 0, mp: 1, mf: 2, f: 3 };
     out.dyn = line.dyn.slice(1).map((d, k) => { const a = db[k], b = db[k + 1], up = rank[d.mark] > rank[line.dyn[k].mark]; return { from: line.dyn[k].mark, to: d.mark, bar: d.bar, db: a === null || b === null ? null : Math.round((b - a) * 10) / 10, heard: a !== null && b !== null && (up ? b - a : a - b) >= SET.louder }; });
   }
   return out;
@@ -521,104 +724,132 @@ const heardName = (line, midi, n) => { const pc = (((midi - line.inst[2]) % 12) 
   return line.fifth >= 0 ? ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][pc] : pc === 6 ? 'G♭' : PC_NAMES[pc]; };
 const beats = v => (Math.floor(v) || '') + (v % 1 ? '½' : '');
 // Where a moment in the line falls on the page.
-const xAt = (geo, line, t) => { const g = geo[Math.min(geo.length - 1, Math.floor(t / line.barTicks))], p = t - g.at; let i = 0; while (i < g.x.length - 2 && g.x[i + 1][0] <= p) i++; const [a, xa] = g.x[i], [b, xb] = g.x[i + 1]; return xa + (xb - xa) * (p - a) / (b - a); };
+const measureAt = (geo, t) => { let i = 0; while (i < geo.length - 1 && geo[i + 1].at <= t) i++; return geo[i]; };
+const xIn = (g, p) => { let i = 0; while (i < g.x.length - 2 && g.x[i + 1][0] <= p) i++; const [a, xa] = g.x[i], [b, xb] = g.x[i + 1]; return xa + (xb - xa) * (p - a) / (b - a); };
+const xAt = (geo, line, t) => { const g = measureAt(geo, t); return xIn(g, t - g.at); };
 // Draws the line. With results, the row above shows notes and the row below shows rhythm.
 function drawLine(line, res) {
-  const big = !!acc.l, per = big ? 2 : 4;      // the larger notation accommodation: 2 measures in a row instead of 4, drawn half again as big
-  const s = 12, h = s / 2, W = big ? 746 : 1120, ink = '#1d2433', ok = '#1a7f37', bad = '#c62828', warn = '#b45309', clef = line.inst[1], base = clef === 'g' ? 30 : 18, pos = n => n.d - base, rows = [];
+  // The larger notation accommodation: 2 measures in a row instead of 4, drawn half again as big. 5/4 and 7/4 get 2 in a row for everyone.
+  const big = !!acc.l, wideBar = line.meters.some(m => BARS[m] > 48), per = big || wideBar ? (big && wideBar ? 1 : 2) : 4, drum = line.inst[1] === 'p';
+  const s = 12, h = s / 2, W = big ? 746 : 1120, ink = '#1d2433', ok = '#1a7f37', bad = '#c62828', warn = '#b45309', clef = line.inst[1], base = clef === 'f' ? 18 : 30, pos = n => n.d - base, rows = [];
   for (let b = 0; b < line.bars; b += per) rows.push([b, Math.min(line.bars, b + per)]);
-  const P = line.notes.map(pos), top = Math.max(12, ...P.map(p => p + 3), ...P.map(p => p < 4 ? p + 8 : 0)), low = Math.min(-4, ...P.map(p => p - 3), ...P.map(p => p >= 4 ? p - 8 : 0)), laneA = res ? 34 : 8, laneB = (line.level > 2 ? 26 : line.dyn.length ? 24 : 0) + (res ? 26 : 0);
+  const P = line.notes.map(pos), sticks = line.notes.some(n => n.more && n.more.k), above = line.notes.some(n => n.more && (n.more.roll > 0 || n.more.x) || n.dur === 4), top = Math.max(12, ...P.map(p => p + 3), ...P.map(p => p < 4 || drum ? p + 8 : 0)) + (above ? 3 : 0), low = Math.min(-4, ...P.map(p => p - 3), ...P.map(p => p >= 4 && !drum ? p - 8 : 0)), laneA = res ? 34 : 8, laneB = (line.dyn.length > 1 ? 26 : 24) + (sticks ? 8 : 0) + (res ? 26 : 0);
   const rowH = (top - low) * h + laneA + laneB + 14, H = rows.length * rowH, sig = Math.abs(line.fifth), ks = s * 3.2, gap = s * 0.9;
-  const width = e => e.dur <= 3 ? 25 : e.dur <= 6 ? 30 : 20 + 5.6 * Math.sqrt(e.dur);
-  let o = ''; const X = new Map(), floor = new Map(), geo = [], out = t => { o += t; };
+  const lead = e => e.acc ? 11 : e.more && e.more.g ? (e.more.g === 2 ? 21 : 13) : 0, width = e => (e.dur <= 4 ? 25 : e.dur <= 6 ? 30 : 20 + 5.6 * Math.sqrt(e.dur)) + lead(e);
+  let o = ''; const X = new Map(), floor = new Map(), geo = [], out = t => { o += t; }, serif = `font-family="Georgia,'Times New Roman',serif"`;
   rows.forEach(([from, to], ri) => {
-    const y0 = ri * rowH + laneA + top * h, Y = p => y0 - p * h, bottomY = Y(low), ev = line.events.filter(e => e.bar >= from && e.bar < to);
+    const y0 = ri * rowH + laneA + top * h, Y = p => y0 - p * h, bottomY = Y(low) + (sticks ? 8 : 0), ev = line.events.filter(e => e.bar >= from && e.bar < to);
     const gl = (d, x, p, c, k = 1) => out(`<path fill="${c || ink}" transform="translate(${x} ${Y(p)}) scale(${k * s / 250} ${-k * s / 250})" d="${d}"/>`);
     const hl = (a, b, p, c) => out(`<line stroke="${c || ink}" stroke-width="1.3" x1="${a}" x2="${b}" y1="${Y(p)}" y2="${Y(p)}"/>`);
+    const meter = (m, x) => { if (m === '2/2') out(`<path d="M${x + 14},${Y(5.2)} a8,8.6 0 1 0 0,14.4" fill="none" stroke="${ink}" stroke-width="3"/><line x1="${x + 8.5}" x2="${x + 8.5}" y1="${Y(7)}" y2="${Y(1)}" stroke="${ink}" stroke-width="1.8"/>`); else m.split('/').forEach((n, i) => out(`<text x="${x + 8}" y="${Y(i ? 0 : 4) - 1}" ${serif} font-size="${s * 2.75}" font-weight="700" text-anchor="middle" fill="${ink}">${n}</text>`)); };
     for (let i = 0; i < 5; i++) hl(0, W - 1, i * 2);
-    gl(G[clef], 6, clef === 'g' ? 2 : 6);
+    if (drum) out(`<rect x="12" y="${Y(6)}" width="4.5" height="${s * 2}" fill="${ink}"/><rect x="20" y="${Y(6)}" width="4.5" height="${s * 2}" fill="${ink}"/>`); else gl(G[clef], 6, clef === 'g' ? 2 : 6);
     (line.fifth > 0 ? 'FCGDAEB' : 'BEADGCF').slice(0, sig).split('').forEach((l, i) => gl(line.fifth > 0 ? G.s : G.b, ks + i * gap, (line.fifth > 0 ? SHARP_AT : FLAT_AT)[l] - (clef === 'f' ? 2 : 0)));
     let left = ks + sig * gap + 8;
-    if (!ri) { line.sig.split('/').forEach((n, i) => out(`<text x="${left + 8}" y="${Y(i ? 0 : 4) - 1}" font-family="Georgia,'Times New Roman',serif" font-size="${s * 2.75}" font-weight="700" text-anchor="middle" fill="${ink}">${n}</text>`)); left += 24; }
-    const padL = 18, padR = 6, natural = ev.reduce((a, e) => a + width(e), 0), k = (W - left - (to - from) * (padL + padR)) / natural, solid = res ? 1 : 1;
+    if (!ri) { meter(line.meters[0], left); left += 24; }
+    const turn = b => b && line.meters[b] !== line.meters[b - 1] ? 26 : 0, padL = 18, padR = 6, natural = ev.reduce((a, e) => a + width(e), 0), turns = line.meters.slice(from, to).reduce((a, m, i) => a + turn(from + i), 0), k = (W - left - turns - (to - from) * (padL + padR)) / natural;
     let x = left;
     for (let b = from; b < to; b++) {
-      x += padL; const mine = ev.filter(e => e.bar === b), x0 = x;
-      const d = line.dyn.find(v => v.bar === b); if (d) out(`<text x="${x0 - 4}" y="${bottomY + 18}" font-family="Georgia,'Times New Roman',serif" font-size="23" font-weight="700" font-style="italic" fill="${ink}">${d.mark}</text>`);
-      mine.forEach(e => { X.set(e, x); x += width(e) * k; });
+      if (turn(b)) { meter(line.meters[b], x + 5); x += 26; }
+      x += padL; const mine = ev.filter(e => e.bar === b), x0 = x, beam = beamOf(line.meters[b]);
+      const d = line.dyn.find(v => v.bar === b); if (d) out(`<text x="${x0 - 4}" y="${bottomY + 18}" ${serif} font-size="23" font-weight="700" font-style="italic" fill="${ink}">${d.mark}</text>`);
+      mine.forEach(e => { X.set(e, x + lead(e)); x += width(e) * k; });
       x += padR;
-      geo.push({ at: b * line.barTicks, x: mine.map(e => [e.pos, X.get(e)]).concat([[line.barTicks, x + 4]]), top: Y(8) - 14, bottom: Y(0) + 14 });
+      geo.push({ at: line.at[b], x: mine.map(e => [e.pos, X.get(e)]).concat([[BARS[line.meters[b]], x + 4]]), top: Y(8) - 14, bottom: Y(0) + 14, beam });
       if (b === line.bars - 1) out(`<rect x="${W - 9}" y="${Y(8)}" width="1.5" height="${s * 4}" fill="${ink}"/><rect x="${W - 5}" y="${Y(8) - 0.6}" width="4.5" height="${s * 4 + 1.2}" fill="${ink}"/>`);
       else out(`<line stroke="${ink}" stroke-width="1.4" x1="${b === to - 1 ? W - 1 : x}" x2="${b === to - 1 ? W - 1 : x}" y1="${Y(8)}" y2="${Y(0)}"/>`);
-      // beams join notes shorter than a quarter within one beat
-      const groups = []; mine.filter(e => !e.rest && e.dur < 12).forEach(e => { const g = groups[groups.length - 1]; if (g && Math.floor(g[0].pos / 12) === Math.floor(e.pos / 12)) g.push(e); else groups.push([e]); });
-      const inBeam = new Map(); groups.filter(g => g.length > 1).forEach(g => { const up = g.reduce((a, e) => a + pos(e), 0) / g.length < 4, tip = up ? Math.max(4, ...g.map(e => pos(e) + 6)) : Math.min(4, ...g.map(e => pos(e) - 6)); g.forEach(e => inBeam.set(e, { g, up, tip })); });
+      // beams join notes shorter than a quarter within one beat. In cut time and 6/8, that beat is longer
+      const groups = []; mine.filter(e => !e.rest && e.dur < 12).forEach(e => { const g = groups[groups.length - 1], was = g && g[g.length - 1]; if (g && Math.floor(g[0].pos / beam) === Math.floor(e.pos / beam) && !mine.some(q => q.t > was.t && q.t < e.t && !q.rest)) g.push(e); else groups.push([e]); });
+      const inBeam = new Map(); groups.filter(g => g.length > 1).forEach(g => { const up = drum || g.reduce((a, e) => a + pos(e), 0) / g.length < 4, tip = up ? Math.max(4, ...g.map(e => pos(e) + 6)) : Math.min(4, ...g.map(e => pos(e) - 6)); g.forEach(e => inBeam.set(e, { g, up, tip })); });
       mine.forEach(e => {
         const ex = X.get(e);
         if (e.rest) {
           const y = Y(4);
           if (e.dur === 24) out(`<rect x="${ex}" y="${y - 6}" width="15" height="6" fill="${ink}"/>`);
-          else out(`<path d="M${ex + 2},${y - 16} l7,8.5 q-6,6 0,11 l3,4 q-9,-4 -5,6 q-9,-6 -3,-11 l-5,-7 q7,-5 0,-9 z" fill="${ink}" stroke="${ink}" stroke-width="1" stroke-linejoin="round"/>`);
+          else if (e.dur <= 6) { for (let i = 0; i < (e.dur === 3 ? 2 : 1); i++) out(`<circle cx="${ex + 3 - i * 2.4}" cy="${y - 5 + i * 9}" r="2.6" fill="${ink}"/><path d="M${ex + 1.5 - i * 2.4},${y - 3.6 + i * 9} q6,2.4 9.5,-3.4" fill="none" stroke="${ink}" stroke-width="1.5"/>`); out(`<path d="M${ex + 11},${y - 7} l-${e.dur === 3 ? 6.6 : 5},${e.dur === 3 ? 26 : 17}" fill="none" stroke="${ink}" stroke-width="1.6"/>`); }
+          else { out(`<path d="M${ex + 2},${y - 16} l7,8.5 q-6,6 0,11 l3,4 q-9,-4 -5,6 q-9,-6 -3,-11 l-5,-7 q7,-5 0,-9 z" fill="${ink}" stroke="${ink}" stroke-width="1" stroke-linejoin="round"/>`); if (e.dur === 18) out(`<circle cx="${ex + 17}" cy="${Y(5)}" r="2.3" fill="${ink}"/>`); }
           return;
         }
-        const p = pos(e), m = res && res.marks[e.i], c = !m ? ink : m.note !== 'right' ? bad : m.time !== 'right' ? warn : ok, bm = inBeam.get(e), up = bm ? bm.up : p < 4, wide = e.dur === 48 ? 17 : 14;
+        const p = pos(e), m = res && res.marks[e.i], c = !m ? ink : m.note !== 'right' ? bad : m.time !== 'right' ? warn : ok, bm = inBeam.get(e), up = bm ? bm.up : drum || p < 4, wide = e.dur === 48 ? 17 : 14, more = e.more || {};
         for (let q = -2; q >= p; q -= 2) hl(ex - 4.5, ex + wide + 4.5, q); for (let q = 10; q <= p; q += 2) hl(ex - 4.5, ex + wide + 4.5, q);
         const cx = ex + wide / 2, cy = Y(p);
+        if (e.acc === 'n') out(`<path d="M${ex - 10},${cy - 14} V${cy + 6.5} M${ex - 4},${cy - 6.5} V${cy + 14}" stroke="${ink}" stroke-width="1.3" fill="none"/><path d="M${ex - 10},${cy - 3.5} l6,-2.4 M${ex - 10},${cy + 5.8} l6,-2.4" stroke="${ink}" stroke-width="3" fill="none"/>`); else if (e.acc) gl(G[e.acc], ex - 13, p);
+        // Grace notes: one with a slash is a flam, two are a drag.
+        if (more.g) { const n = more.g, gx = ex - (n === 2 ? 21 : 13); for (let i = 0; i < n; i++) { gl(G.q, gx + i * 8.5, p, ink, 0.6); out(`<line x1="${gx + i * 8.5 + 7.8}" x2="${gx + i * 8.5 + 7.8}" y1="${cy - 1}" y2="${cy - 22}" stroke="${ink}" stroke-width="1.1"/>`); } if (n === 1) out(`<path d="M${gx + 7.8},${cy - 22} q1,5 5,7" fill="none" stroke="${ink}" stroke-width="1.3"/><line x1="${gx + 2.5}" x2="${gx + 12.5}" y1="${cy - 12}" y2="${cy - 19}" stroke="${ink}" stroke-width="1.1"/>`); else out(`<rect x="${gx + 7.3}" y="${cy - 22}" width="9.4" height="2.4" fill="${ink}"/><rect x="${gx + 7.3}" y="${cy - 18}" width="9.4" height="2.4" fill="${ink}"/>`); }
         if (e.dur >= 24) out(`<path fill-rule="evenodd" fill="${c}" d="M${cx - wide / 2},${cy} a${wide / 2},${h * 0.98} 0 1 0 ${wide},0 a${wide / 2},${h * 0.98} 0 1 0 ${-wide},0 z ${e.dur === 48 ? `M${cx - 3.4},${cy - 3.6} q5.6,-1.6 6.8,3.2 q.8,3.6 0,4 q-5.6,1.6 -6.8,-3.2 q-.8,-3.6 0,-4 z` : `M${cx - 5.2},${cy + 2.6} q2.6,-5.2 9.4,-5.6 q1.8,.4 1,1.6 q-2.6,5 -9.4,5.4 q-1.8,-.2 -1,-1.4 z`}"/>`);
         else gl(G.q, ex, p, c);
-        if (e.dur === 18 || e.dur === 36) out(`<circle cx="${ex + wide + 6}" cy="${Y(p % 2 ? p : p + 1)}" r="2.3" fill="${c}"/>`);
+        if (e.dur === 9 || e.dur === 18 || e.dur === 36) out(`<circle cx="${ex + wide + 6}" cy="${Y(p % 2 ? p : p + 1)}" r="2.3" fill="${c}"/>`);
+        const sx = up ? ex + 13.4 : ex + 0.7, tip = bm ? bm.tip : up ? Math.max(4, p + 7) : Math.min(4, p - 7);
         if (e.dur < 48) {
-          const sx = up ? ex + 13.4 : ex + 0.7, tip = bm ? bm.tip : up ? Math.max(4, p + 7) : Math.min(4, p - 7);
           out(`<line stroke="${bm ? ink : c}" stroke-width="1.5" x1="${sx}" x2="${sx}" y1="${cy + (up ? -1.5 : 1.5)}" y2="${Y(tip)}"/>`);
-          if (!bm && e.dur === 6) out(`<path fill="none" stroke="${c}" stroke-width="2" d="M${sx},${Y(tip)} ${up ? 'q1.5,9 8,13 q3.5,4 1,11' : 'q1.5,-9 8,-13 q3.5,-4 1,-11'}"/>`);
-          if (bm && e === bm.g[bm.g.length - 1]) { const a = X.get(bm.g[0]) + (up ? 12.7 : 0), w = sx + 0.75 - a, y = Y(tip), t = 5.5; out(`<rect x="${a}" y="${up ? y : y - t}" width="${w}" height="${t}" fill="${ink}"/>`); if (e.dur === 3) out(`<rect x="${a}" y="${up ? y + 8.5 : y - t - 8.5}" width="${w}" height="${t}" fill="${ink}"/>`); }
+          if (!bm && e.dur <= 6) for (let i = 0; i < (e.dur === 3 ? 2 : 1); i++) out(`<path fill="none" stroke="${c}" stroke-width="2" d="M${sx},${Y(tip) + (up ? 1 : -1) * i * 7} ${up ? 'q1.5,9 8,13 q3.5,4 1,11' : 'q1.5,-9 8,-13 q3.5,-4 1,-11'}"/>`);
+          if (bm && e === bm.g[bm.g.length - 1]) {
+            const g = bm.g, sxOf = n => X.get(n) + (up ? 12.7 : 0), y = Y(tip), t = 5.5, bar = (a, z, row) => out(`<rect x="${a}" y="${up ? y + row * 8.5 : y - t - row * 8.5}" width="${z - a}" height="${t}" fill="${ink}"/>`);
+            bar(sxOf(g[0]), sxOf(e) + 1.5, 0);
+            // the second beam joins sixteenths that sit together, and a sixteenth on its own gets a short one
+            for (let i = 0; i < g.length; i++) if (g[i].dur === 3) { let j = i; while (j + 1 < g.length && g[j + 1].dur === 3 && Math.floor(g[j + 1].pos / 12) === Math.floor(g[i].pos / 12)) j++; if (j > i) bar(sxOf(g[i]), sxOf(g[j]) + 1.5, 1); else if (i && Math.floor(g[i - 1].pos / 12) === Math.floor(g[i].pos / 12) && g[i].pos % 6) bar(sxOf(g[i]) - 9, sxOf(g[i]) + 1.5, 1); else bar(sxOf(g[i]), sxOf(g[i]) + 10.5, 1); i = j; }
+            if (g[0].dur === 4) for (let i = 0; i + 2 < g.length + 0; i += 3) out(`<text x="${(sxOf(g[i]) + sxOf(g[i + 2])) / 2}" y="${up ? y - 5 : y + 15}" ${serif} font-size="14" font-weight="700" font-style="italic" text-anchor="middle" fill="${ink}">3</text>`);
+          }
         }
+        if (more.roll !== undefined) {      // three slashes: through the stem, or above a whole note
+          const my = e.dur === 48 ? cy - 17 : (cy + Y(tip)) / 2 + (up ? (bm || e.dur === 6 ? 5 : 0) : (bm || e.dur === 6 ? -5 : 0)), mx = e.dur === 48 ? cx : sx;
+          for (let i = -1; i < 2; i++) out(`<line x1="${mx - 6}" x2="${mx + 6}" y1="${my + i * 5 + 2.4}" y2="${my + i * 5 - 2.4}" stroke="${ink}" stroke-width="2.6"/>`);
+          if (more.roll) out(`<text x="${sx}" y="${Y(tip) - 7}" ${serif} font-size="15" font-weight="700" text-anchor="middle" fill="${ink}">${more.roll}</text>`);
+          const n = line.events[line.events.indexOf(e) + 1]; if (more.roll && n && !n.rest && n.bar === b) mine.tie = (mine.tie || []).concat([[e, n]]);
+        }
+        if (more.x) out(`<path d="M${cx - 6},${Y(Math.max(8, tip)) - 13} l12,4 l-12,4" fill="none" stroke="${ink}" stroke-width="1.8"/>`);
+        if (more.k) out(`<text x="${cx}" y="${Y(-2) + 8}" font-size="13" font-weight="600" text-anchor="middle" fill="${ink}">${more.k}</text>`);
         if (m) {
           const under = Math.min(0, p, !up ? bm ? bm.tip : e.dur < 48 ? Math.min(4, p - 7) : p : p), arc = line.slurs.some(([q, w]) => e.i >= q && e.i <= w) && up ? 16 : 0;
-          floor.set(e, line.dyn.some(v => v.bar === e.bar) && e === mine.find(v => !v.rest) ? bottomY + 40 : Y(under) + 19 + arc);
+          floor.set(e, line.dyn.some(v => v.bar === e.bar) && e === mine.find(v => !v.rest) ? bottomY + 40 : Y(under) + 19 + arc + (sticks ? 14 : 0));
           const ay = ri * rowH + 16;
           if (m.note !== 'right') out(`<text x="${cx}" y="${ay}" font-size="15" font-weight="700" text-anchor="middle" fill="${bad}">${m.note === 'missed' ? '–' : m.note === 'octave' ? '8va' : heardName(line, m.heard, e)}</text>`);
         }
       });
+      (mine.tie || []).forEach(([a, n]) => { const x1 = X.get(a) + 12, x2 = X.get(n) + 2, y = Y(pos(a)) + 9; out(`<path d="M${x1},${y} Q${(x1 + x2) / 2},${y + 9} ${x2},${y} Q${(x1 + x2) / 2},${y + 6} ${x1},${y} z" fill="${ink}"/>`); });
     }
+    // cresc. and decresc. lead into the next dynamic, across the two measures before it
+    line.dyn.filter(d => d.hair).forEach(d => { const a = Math.max(from, d.bar - 2), z = Math.min(to, d.bar) - 1; if (a > z || a < from || z >= to) return; const ga = geo[a], gz = geo[z], x1 = ga.x[0][1] + (line.dyn.some(v => v.bar === a) ? 26 : 0), x2 = gz.x[gz.x.length - 1][1] - 12, y = bottomY + 11, n = d.bar - Math.max(0, d.bar - 2), f = b => (b - Math.max(0, d.bar - 2)) / n, w1 = 6 * (d.hair === '<' ? f(a) : 1 - f(a)), w2 = 6 * (d.hair === '<' ? f(z + 1) : 1 - f(z + 1)); out(`<path d="M${x1},${y - w1} L${x2},${y - w2} M${x1},${y + w1} L${x2},${y + w2}" stroke="${ink}" stroke-width="1.5" fill="none"/>`); });
     // slurs curve on the side away from the stems
     line.slurs.filter(([a]) => line.notes[a].bar >= from && line.notes[a].bar < to).forEach(([a, b]) => {
-      const N = line.notes.slice(a, b + 1), ups = N.map(n => { const g = line.events.filter(e => !e.rest && e.dur < 12 && e.bar === n.bar && Math.floor(e.pos / 12) === Math.floor(n.pos / 12)); return n.dur < 12 && g.length > 1 ? g.reduce((q, e) => q + pos(e), 0) / g.length < 4 : pos(n) < 4; });
-      const below = ups.every(Boolean), dir = below ? 1 : -1, edge = n => { const u = ups[N.indexOf(n)]; return below || !u ? Y(pos(n)) + dir * 10 : Y(pos(n) + 7) - 4; }, x1 = X.get(N[0]) + 7, x2 = X.get(N[N.length - 1]) + 7, y1 = edge(N[0]), y2 = edge(N[N.length - 1]);
+      const N = line.notes.slice(a, b + 1).filter(n => n.bar < to), split = N.length < b - a + 1, bmOf = n => beamOf(line.meters[n.bar]), ups = N.map(n => { const g = line.events.filter(e => !e.rest && e.dur < 12 && e.bar === n.bar && Math.floor(e.pos / bmOf(n)) === Math.floor(n.pos / bmOf(n))); return n.dur < 12 && g.length > 1 ? g.reduce((q, e) => q + pos(e), 0) / g.length < 4 : pos(n) < 4; });
+      const below = ups.every(Boolean), dir = below ? 1 : -1, edge = n => { const u = ups[N.indexOf(n)]; return below || !u ? Y(pos(n)) + dir * 10 : Y(pos(n) + 7) - 4; }, x1 = X.get(N[0]) + 7, x2 = split ? W - 8 : X.get(N[N.length - 1]) + 7, y1 = edge(N[0]), y2 = edge(N[N.length - 1]);
       const far = (below ? Math.max : Math.min)(...N.map(edge)), bow = far + dir * (9 + Math.min(8, (x2 - x1) / 30)), c1 = x1 + (x2 - x1) * 0.25, c2 = x1 + (x2 - x1) * 0.75;
       out(`<path fill="${ink}" d="M${x1},${y1} C${c1},${bow} ${c2},${bow} ${x2},${y2} C${c2},${bow + dir * 3.4} ${c1},${bow + dir * 3.4} ${x1},${y1} z"/>`);
+      if (split) line.over = (line.over || []).concat([[b, dir]]);
     });
+    (line.over || []).filter(([b]) => line.notes[b].bar >= from && line.notes[b].bar < to).forEach(([b, dir]) => { const x2 = X.get(line.notes[b]) + 7, x1 = left - 2, y = Y(pos(line.notes[b])) + dir * 10; out(`<path fill="${ink}" d="M${x1},${y + dir * 4} Q${(x1 + x2) / 2},${y + dir * 10} ${x2},${y} Q${(x1 + x2) / 2},${y + dir * 13} ${x1},${y + dir * 4} z"/>`); });
     // Rhythm marks sit close under their note. Early or late adds a faded note where it was played.
     if (res) ev.filter(e => !e.rest).forEach(e => {
       const m = res.marks[e.i], x0 = X.get(e), p = pos(e), clear = (a, b) => Math.min(ri * rowH + rowH - 4, Math.max(...ev.filter(v => !v.rest && X.get(v) + 14 >= a && X.get(v) <= b).map(v => floor.get(v))));
       if (/early|late/.test(m.time)) {
-        const at = Math.max(from * line.barTicks, Math.min(to * line.barTicks - 0.5, e.t + m.late * line.tempo * 12 / 60)), x1 = xAt(geo, line, at), way = m.time === 'early' ? -1 : 1;
+        const at = Math.max(line.at[from], Math.min((to < line.bars ? line.at[to] : line.ticks) - 0.5, e.t + m.late / sptOf(line))), x1 = xAt(geo, line, at), way = m.time === 'early' ? -1 : 1;
         if (Math.abs(x1 - x0) >= 9) { out('<g opacity=".5">'); for (let q = -2; q >= p; q -= 2) hl(x1 - 4.5, x1 + 18.5, q); for (let q = 10; q <= p; q += 2) hl(x1 - 4.5, x1 + 18.5, q); gl(G.q, x1, p, warn); out('</g>'); }
         const a = x0 + 7, b = a + way * Math.max(16, Math.abs(x1 - x0)), y = clear(Math.min(a, b), Math.max(a, b));
         out(`<path fill="none" stroke="${warn}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M${a},${y} H${b} m${-way * 5},-5 l${way * 5},5 l${-way * 5},5"/>`);
       } else if (/short|held|again/.test(m.time)) {
-        const words = m.time === 'again' ? 'x2' : `held ${beats(m.held)}, not ${beats(e.dur / 12)}`, tx = Math.min(x0, W - 92);
+        const words = m.time === 'again' ? 'x2' : line.unit !== 12 ? (m.time === 'short' ? 'too short' : 'too long') : `held ${beats(m.held)}, not ${beats(e.dur / 12)}`, tx = Math.min(x0, W - 92);
         out(`<text x="${tx}" y="${clear(tx, tx + (m.time === 'again' ? 14 : 80)) + 4}" font-size="13" font-weight="700" fill="${warn}">${words}</text>`);
       }
     });
     if (res) res.extras.forEach(x => {      // extra notes, placed between the notes they fell between
-      const bar = Math.max(0, Math.min(line.bars - 1, Math.floor(x.t / line.barTicks))); if (bar < from || bar >= to) return;
+      const t = Math.max(0, Math.min(line.ticks - 1, x.t)); let bar = 0; while (bar < line.bars - 1 && line.at[bar + 1] <= t) bar++; if (bar < from || bar >= to) return;
       const near = ev.filter(e => e.t <= Math.max(x.t, ev[0].t)).pop() || ev[0], nx = X.get(near), after = ev[ev.indexOf(near) + 1], f = Math.max(0, Math.min(1, (x.t - near.t) / near.dur)), ex = nx + 18 + f * Math.max(0, ((after && X.get(after)) || nx + 40) - nx - 24);
-      out(`<text x="${ex}" y="${ri * rowH + 30}" font-size="13" font-weight="700" text-anchor="middle" fill="${bad}">+${heardName(line, x.midi)}</text>`);
+      out(`<text x="${ex}" y="${ri * rowH + 30}" font-size="13" font-weight="700" text-anchor="middle" fill="${bad}">+${drum ? '' : heardName(line, x.midi)}</text>`);
     });
   });
+  delete line.over;
   line.geo = geo;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${line.bars} measures in ${pretty(line.key)} major, ${line.sig} time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"><g class="phbg"></g>${o}<g class="phfg"></g></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${line.bars} measures${line.key ? ` in ${pretty(line.key)} major` : ''}, ${METER_NAME[line.sig] || line.sig} time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"><g class="phbg"></g>${o}<g class="phfg"></g></svg>`;
 }
 // The same pacing guide as rhythm reading: a line that moves with the click, and a shaded box on the current beat. null clears it.
 function setPlayhead(line, tick) {
   const bg = $('music').querySelector('.phbg'), fg = $('music').querySelector('.phfg'); if (!bg || !fg) return;
   if (tick === null || tick >= line.ticks) { bg.innerHTML = fg.innerHTML = ''; return; }
-  const t = Math.max(0, tick), g = line.geo[Math.floor(t / line.barTicks)], rel = t - g.at;
-  const xOf = p => { let i = 0; while (i < g.x.length - 2 && g.x[i + 1][0] <= p) i++; const [a, xa] = g.x[i], [b, xb] = g.x[i + 1]; return xa + (xb - xa) * (p - a) / (b - a); };
-  const x = xOf(rel) - 4, b0 = Math.floor(rel / 12) * 12, x0 = xOf(b0) - 6;
+  const t = Math.max(0, tick), g = measureAt(line.geo, t), rel = t - g.at, end = g.x[g.x.length - 1][0];
+  const x = xIn(g, rel) - 4, b0 = Math.floor(rel / line.unit) * line.unit, x0 = xIn(g, b0) - 6;
   fg.innerHTML = `<line x1="${x}" x2="${x}" y1="${g.top - 6}" y2="${g.bottom + 6}" stroke="#002b5c" stroke-width="2.2" opacity=".8"/>`;
-  bg.innerHTML = tick < 0 ? '' : `<rect x="${x0}" y="${g.top - 10}" width="${xOf(b0 + 12) - 6 - x0}" height="${g.bottom - g.top + 20}" rx="4" fill="#e3ecff"/>`;
+  bg.innerHTML = tick < 0 ? '' : `<rect x="${x0}" y="${g.top - 10}" width="${xIn(g, Math.min(end, b0 + line.unit)) - 6 - x0}" height="${g.bottom - g.top + 20}" rx="4" fill="#e3ecff"/>`;
 }
 
 /* =========================================================================
@@ -637,19 +868,26 @@ const acc = (me && me.a && typeof me.a === 'object') ? { s: !!me.a.study, t: !!m
 if (acc.s) $('studySec').textContent = SET.moreStudy;
 const tempoOf = q => acc.t ? Math.floor(q * SET.slower) : q;
 if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-const mine = INST.map((x, i) => i).filter(i => me && Array.isArray(me.i) && me.i.includes(INST[i][0])), offered = mine.length ? mine : INST.map((x, i) => i);
+// A test link also says which test, its level, its part (Winds, Snare, Mallets or Timpani), and whether to save the recording.
+const test = me && me.t && typeof me.t.id === 'string' ? me.t : null, PARTS = { Snare: 1, Mallets: 1, Timpani: 1 };
+const mine = INST.map((x, i) => i).filter(i => me && Array.isArray(me.i) && me.i.includes(INST[i][0])), offered = test && PARTS[test.part] ? INST.map((x, i) => i).filter(i => INST[i][0] === test.part) : mine.length ? mine : INST.map((x, i) => i).filter(i => !test || !isPerc(INST[i]));
 $('ins').innerHTML = offered.map(i => `<option value="${i}">${INST[i][0]}</option>`).join('');
-$('ins').value = String(mine.length ? mine[0] : 8);
+$('ins').value = String(offered.length === INST.length ? 8 : offered[0]);
 $('link').textContent = me ? 'Your scores save for your director.' : 'Scores are not being saved. To save them, open sight-reading from the learning suite.';
-const unread = !!(me && Array.isArray(me.i) && me.i.length && !mine.length);
-if (unread) { $('link').textContent = `This first version is for wind instruments, so ${me.i.join(' and ').toLowerCase()} is not ready yet. You can still try it by choosing another instrument.`; }
+if (me && Array.isArray(me.i) && me.i.length && !mine.length && !test) $('link').textContent = `Sight-reading isn’t set up for ${me.i.join(' and ').toLowerCase()} yet. You can still try it by choosing another instrument.`;
 
-let level = Math.max(1, Math.min(3, +(me && me.l) || 1)), line = null, busy = null, last = null, url = null, expired = false;
+let level = Math.max(1, Math.min(6, +(test ? test.level : me && me.l) || 1)), line = null, busy = null, last = null, url = null, expired = false;
 const waiting = new Set(), inst = () => INST[+$('ins').value], wait = ms => new Promise(r => setTimeout(r, ms));
 const pickLevel = n => { level = n; document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === n)); about(); };
+const speedText = l => `${UNIT_NAME[l.unit]} = ${l.tempo}`;
 function about() {
-  const i = inst(), meters = metersFor(level), extra = [`Quarter, half and whole notes, moving by step. Everything is tongued and <i>mf</i>.`, `Adds eighth notes, dotted half notes and one or two small skips. Everything is tongued and <i>mf</i>.`, `Adds dotted quarter–eighth, sixteenths, rests, slurs, more skips, and <i>p</i>, <i>mf</i> and <i>f</i>.`][level - 1].replace('more skips', i[6] === 'few' && level === 3 ? 'one or two small skips' : 'more skips');
-  $('about').innerHTML = `${extra}<br><b>Keys:</b> ${keysFor(i, level).map(pretty).join(', ')} major &nbsp; <b>Meters:</b> ${meters.join(', ')} &nbsp; <b>Tempo:</b> quarter = ${tempoOf(i[5][level - 1])}`;
+  const i = inst(), f = i[5], T = TEMPO[f], at = v => tempoOf(v), few = i[6] === 'few' && level === 3, bits = [];
+  const adds = f === 'snr' ? ['Quarters, eighths, quarter rests, flams and 9-stroke rolls, all <i>mf</i>.', 'Adds half notes, drags, 5-stroke rolls and long rolls.', 'Adds sixteenths, dotted quarters, more rests, fast 6/8, paradiddles, flamacues, flam accents, and 7, 13 and 17-stroke rolls.', 'Adds cut time, mixed sixteenth rhythms, single drags, Lesson 25, double paradiddles, ratamacues, and <i>p</i> and <i>f</i>.', 'Adds triplets, sixteenth rests, double drag taps, double ratamacues and <i>mp</i>.', 'Adds changing meter, 5/4, 7/4, syncopation, more rudiments, and cresc. and decresc.']
+    : f === 'tim' ? ['Two drums, G and C: quarters, eighths, halves and wholes, with rolls, all <i>mf</i>.', 'Adds dotted half notes and 3/4.', 'Adds sixteenths, dotted quarters and rests.', 'Adds cut time, mixed sixteenth rhythms, <i>p</i> and <i>f</i>, and new tunings: one drum moves a whole step.', 'Adds 6/8, triplets, dotted quarter rolls and <i>mp</i>.', 'Adds changing meter, 5/4, 7/4, syncopation, sixteenth rests, and cresc. and decresc.']
+    : f === 'mal' ? ['Quarters, eighths, halves and wholes, moving by step, all <i>mf</i>.', 'Adds dotted half notes and one or two small skips.', 'Adds sixteenths, dotted quarters, rests, and rolls on long notes.', 'Adds cut time, mixed sixteenth rhythms, 4ths, one or two accidentals, and <i>p</i> and <i>f</i>.', 'Adds 6/8, triplets, 5ths, more accidentals and <i>mp</i>.', 'Adds changing meter, 5/4, 7/4, syncopation, skips up to an octave, and cresc. and decresc.']
+    : ['Quarter, half and whole notes, moving by step. Everything is tongued and <i>mf</i>.', 'Adds eighth notes, dotted half notes and one or two small skips. Everything is tongued and <i>mf</i>.', `Adds dotted quarter–eighth, sixteenths, rests, slurs, ${few ? 'one or two small skips' : 'more skips'}, and <i>p</i>, <i>mf</i> and <i>f</i>.`, 'Adds cut time, mixed sixteenth rhythms, eighth rests, more skips, one or two accidentals, and slurs over the bar line.', 'Adds 6/8, triplets, 5ths, more accidentals, mixed slurring and tonguing, and <i>mp</i>.', 'Adds changing meter, 5/4, 7/4, syncopation, sixteenth rests, skips up to an octave, and cresc. and decresc.'];
+  bits.push(`quarter = ${at(T.q[level - 1])}`); if (level > 3) bits.push(`half = ${at(T.h[level - 1])} in cut time`); if (T.c[level]) bits.push(T.c[level].map(([n, u]) => `${UNIT_NAME[u]} = ${at(n)}`).join(' or ') + ' in 6/8');
+  $('about').innerHTML = `${adds[level - 1]}<br>${i[4] ? `<b>Keys:</b> ${keysFor(i, level).map(pretty).join(', ')} major &nbsp; ` : ''}<b>Meters:</b> ${metersFor(level, i).map(m => METER_NAME[m] || m).join(', ')} &nbsp; <b>Tempo:</b> ${bits.join(', ')}`;
 }
 const show = id => ['setup', 'stage', 'result'].forEach(x => { $(x).hidden = !(x === id || (id === 'result' && x === 'stage')); });
 const say = (t, c) => { $('say').textContent = t; $('say').className = c || ''; };
@@ -695,35 +933,38 @@ function close(run) { run.stream?.getTracks().forEach(t => t.stop()); if (run.ct
 const TROUBLE = { NotAllowedError: 'The microphone is blocked. Allow it from the icon by the address bar. On a school Chromebook, the district may have turned it off.', NotFoundError: 'No microphone was found.', OverconstrainedError: 'That microphone was unplugged. Choose another and try again.', NoMic: 'This page can’t reach a microphone here. Open it in Chrome.' };
 async function start() {
   if (busy) return; forget();
-  const run = busy = {}, on = () => busy === run;
+  const run = busy = {}, on = () => busy === run; if (test && !T) T = { id: (test.pt ? 'pt-' : 'st-') + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12), done: [], waves: [], flags: new Set() };
   $('go').disabled = true; $('note').className = 'muted'; $('note').textContent = 'Chrome may ask to use the microphone. Choose Allow.';
   try {
     await openMic(run); if (!on()) return close(run);
+    if (inst()[5] === 'tim') { line = null; }
     line = makeLine(inst(), level); line.tempo = tempoOf(line.tempo); $('note').textContent = '';
-    $('what').textContent = `Level ${level} · ${pretty(line.key)} major${line.inst[2] % 12 ? ` (concert ${line.concert})` : ''} · ${line.sig} · quarter = ${line.tempo}`;
-    $('music').innerHTML = drawLine(line); $('legend').hidden = true; $('count').textContent = ''; $('deck').hidden = false; $('early').hidden = false; show('stage'); $('stage').scrollIntoView({ block: 'start' });
+    if (line.drums && !await hearDrums(run, on)) return;
+    if (test && !T.open && !await openTest(run)) return; if (!on()) return;
+    $('what').textContent = [test && `Line ${T.done.length + 1} of ${LINES}`, `Level ${level}`, line.key && `${pretty(line.key)} major${line.inst[2] % 12 ? ` (concert ${line.concert})` : ''}`, line.drums && `drums: ${line.drums[0][0]} and ${line.drums[1][0]}`, METER_NAME[line.sig] || line.sig, speedText(line)].filter(Boolean).join(' · ');
+    $('music').innerHTML = drawLine(line); $('legend').hidden = true; $('count').textContent = ''; $('deck').hidden = false; $('early').hidden = false; $('early').textContent = 'I’m ready'; $('next').hidden = true; $('stop').hidden = !!test; show('stage'); $('stage').scrollIntoView({ block: 'start' });
     // The whole count-off, faded, as in rhythm reading. Each count lights up as it plays.
-    const per = line.barTicks / 12, counts = Math.ceil(4 / per) * per, words = Array.from({ length: counts }, (_, i) => i === counts - 1 ? 'Go' : i === counts - 2 ? 'Ready' : String(i % per + 1));
+    const per = line.barTicks / line.unit, counts = Math.ceil(4 / per) * per, words = Array.from({ length: counts }, (_, i) => i === counts - 1 ? 'Go' : i === counts - 2 ? 'Ready' : String(i % per + 1));
     $('ci').innerHTML = words.map((w, i) => (i && i % per === 0 ? '<span class="sep">|</span>' : '') + `<span data-i="${i}">${w}</span>`).join(''); $('ci').style.visibility = 'visible';
     const light = k => $('ci').querySelectorAll('[data-i]').forEach(n => { const i = +n.dataset.i; n.className = i === k ? 'on' : i < k ? 'past' : ''; });
     run.left = false; const gone = () => { if (document.hidden) run.left = true; }; document.addEventListener('visibilitychange', gone);
     let skip = false; $('early').onclick = () => { skip = true; }; const until = performance.now() + (acc.s ? SET.moreStudy : SET.study) * 1000;
-    while (!skip) { const n = Math.ceil((until - performance.now()) / 1000); if (n <= 0) break; say('Look it over. Finger along silently.'); $('count').textContent = n; await wait(100); if (!on()) return; }
+    while (!skip) { const n = Math.ceil((until - performance.now()) / 1000); if (n <= 0) break; say(isPerc(line.inst) ? 'Look it over. Play along in the air.' : 'Look it over. Finger along silently.'); $('count').textContent = n; await wait(100); if (!on()) return; }
     $('early').hidden = true;
     // Count-in, then the line, with the click all the way through.
-    const ctx = run.ctx, beat = 60 / line.tempo, perBar = line.barTicks / 12, inBeats = Math.ceil(4 / perBar) * perBar, t0 = ctx.currentTime + 0.4, zero = t0 + inBeats * beat, total = line.ticks / 12, clicks = [];
-    for (let b = 0; b < inBeats + total; b++) { const f = b % perBar ? CLICK.beat : CLICK.first; clicks.push([t0 + b * beat, f]); }
+    const ctx = run.ctx, beat = 60 / line.tempo, perBar = line.barTicks / line.unit, inBeats = Math.ceil(4 / perBar) * perBar, t0 = ctx.currentTime + 0.4, zero = t0 + inBeats * beat, total = line.ticks / line.unit, clicks = [], opens = new Set(line.at.map(t => inBeats + Math.round(t / line.unit)));
+    for (let b = 0; b < inBeats + total; b++) { const f = (b < inBeats ? b % perBar === 0 : opens.has(b)) ? CLICK.first : CLICK.beat; clicks.push([t0 + b * beat, f]); }
     const sound = b => click(ctx, ...clicks[b]); let sent = 0; const lag = () => outDelay(ctx);
     say('Listen for the count-in'); let checked = false;
     // Follows what the student is hearing, so the guide lines up with the click in the headphones.
-    const guide = () => { if (!on() || ctx.state === 'closed' || run.played) return; setPlayhead(line, (ctx.currentTime - lag() - zero) / beat * 12); requestAnimationFrame(guide); }; guide();
+    const guide = () => { if (!on() || ctx.state === 'closed' || run.played) return; setPlayhead(line, (ctx.currentTime - lag() - zero) / beat * line.unit); requestAnimationFrame(guide); }; guide();
     while (true) {
       const now = ctx.currentTime; while (sent < clicks.length && clicks[sent][0] < now + 1.2) sound(sent++);
       const b = Math.floor((now - lag() - t0) / beat);
       if (b < 0) $('count').textContent = ''; else if (b < inBeats) { $('count').textContent = words[b]; light(b); } else { $('count').textContent = ''; $('ci').style.visibility = 'hidden'; say('Play!'); }
       if (!checked && now > clicks[inBeats - 1][0] - 0.12) {      // are the headphones on? The count-in should not come through the microphone
         checked = true; const a = t0 - 0.3, list = clicks.slice(0, inBeats - 1).map(([t, f]) => [t - a, f]);
-        if (clickHeard(cut(run, a, now), ctx.sampleRate, list)) { close(run); show('setup'); $('go').disabled = false; $('note').className = 'bad'; $('note').textContent = 'I can hear the metronome through your microphone. Plug in wired headphones and put them on, then try again. You will get a new line.'; return; }
+        if (clickHeard(cut(run, a, now), ctx.sampleRate, list)) { close(run); show('setup'); $('go').disabled = false; $('note').className = 'bad'; $('note').textContent = 'I can hear the metronome through your microphone. Plug in wired headphones and put them on, then try again. You will get a new line.'; $('early').hidden = true; return; }
       }
       if (now > zero + total * beat + lag() + run.inDelay + 0.5) break;
       await wait(40); if (!on()) return;
@@ -733,10 +974,67 @@ async function start() {
     const from = zero - 0.8, x = cut(run, from, zero + total * beat + 0.9), rate = ctx.sampleRate, delays = lag() + run.inDelay; run.stream.getTracks().forEach(t => t.stop());
     const r = await scoreTake(x, rate, line, 0.8 + delays, f => { say(`Listening back… ${Math.round(f * 100)}%`); }); if (!on()) return;
     $('deck').classList.remove('done'); $('deck').hidden = true; $('ci').innerHTML = '';
-    url = URL.createObjectURL(wav(x, rate)); $('play').src = url; r.left = run.left; r.holes = run.holes > 0.25; r.wireless = delays > 0.16; close(run); results(r);
+    r.left = run.left; r.holes = run.holes > 0.25; r.wireless = delays > 0.16; close(run);
+    if (test) return lineDone(r, x, rate);
+    url = URL.createObjectURL(wav(x, rate)); $('play').src = url; results(r);
   } catch (e) {
     if (!on()) return; close(run); show('setup'); $('note').className = 'bad'; $('note').textContent = TROUBLE[e && e.name] || 'Something went wrong with the microphone. Please try again.'; if (!TROUBLE[e && e.name]) console.error(e);
   } finally { $('go').disabled = false; }
+}
+/* ---------------------------- tests: two new lines, one attempt --------------------------------- */
+const LINES = 2; let T = null;
+// Timpani: hear each drum once, so the two can be told apart in this room, on this microphone.
+let drumsHeard = {};
+async function hearDrums(run, on) {
+  const key = line.drums.slice(0, 2).join(), name = i => line.drums[i][0]; if (drumsHeard[key]) { line.samples = drumsHeard[key]; return true; }
+  $('what').textContent = `Tune your drums to ${name(0)} and ${name(1)}`; $('music').innerHTML = ''; $('ci').innerHTML = ''; $('legend').hidden = true; $('count').textContent = ''; $('deck').hidden = false; $('next').hidden = true; $('stop').hidden = !!test; $('early').hidden = false; $('early').textContent = 'My drums are tuned'; show('stage');
+  let ready = false; $('early').onclick = () => { ready = true; }; say('Tune first. Then play each drum once, so I can tell them apart.'); while (!ready) { await wait(100); if (!on()) return false; }
+  $('early').hidden = true; const got = [];
+  for (let i = 0; i < 2; i++) {
+    say(`Play your ${i ? 'high' : 'low'} drum (${name(i)}) one time, and let it ring.`); await wait(i ? 900 : 300); const from = run.ctx.currentTime; let hit = null;
+    while (!hit) { await wait(120); if (!on()) return false; const now = run.ctx.currentTime, x = now - from > 0.7 ? cut(run, Math.max(from, now - 1.6), now) : null, s = x && strikes(x, run.ctx.sampleRate), h = s && s.loud > 0.0015 && s.list.sort((a, b) => b.v - a.v)[0]; if (h && h.t > 0.03 && x.length / run.ctx.sampleRate - h.t > 0.3) hit = { x, rate: run.ctx.sampleRate, t: h.t }; }
+    got.push(hit);
+  }
+  line.samples = drumsHeard[key] = got; say('Got it.'); await wait(700); return on();
+}
+async function post(body, tries = 4, limit = 45000) {
+  for (let i = 0; i < tries; i++) { if (i) await wait(2000 * i + Math.random() * 3000); try { const r = await (await fetch(RECEIVER, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(limit) })).json(); if (r.ok || !['busy', 'error'].includes(r.why)) return r; } catch {} }
+  return { ok: false, why: 'net' };
+}
+// Uses the student's attempt. It is written down before the music appears, so closing the page can't bring new lines.
+async function openTest(run) {
+  $('note').textContent = 'Opening your test…'; const r = await post({ app: 'sight', does: 'start', code: me.c, run: T.id, test: test.id, part: test.part, instrument: inst()[0], level });
+  if (busy !== run) return false; if (r.ok) { T.open = true; $('ins').disabled = true; $('note').textContent = ''; return true; }
+  close(run); show('setup'); T = null; $('note').className = 'bad'; $('note').textContent = { used: 'You have already used your attempt at this test. Ask your director if you need it reopened.', closed: 'This test is closed. Check with your director.', code: 'This page has been open too long. Go back to the learning suite and open the test again.' }[r.why] || 'The test did not open, and your attempt was not used. Check your connection and try again.'; return false;
+}
+function lineDone(r, x, rate) {
+  T.done.push({ line, r }); T.waves.push([x, rate]); [r.left && 'left tab', r.wireless && 'long delay', r.holes && 'sound gaps', r.heard && r.octave && `octave ${r.octave < 0 ? 'low' : 'high'}`, acc.s && 'more study', acc.t && 'slower', acc.l && 'larger'].filter(Boolean).forEach(f => T.flags.add(f));
+  if (T.done.length < LINES && r.heard) { $('deck').hidden = false; $('early').hidden = $('stop').hidden = true; $('next').hidden = false; $('count').textContent = ''; $('music').innerHTML = ''; $('what').textContent = `Line 1 of ${LINES} is done`; say('Take a breath. Your score comes after line 2.'); return; }
+  finishTest();
+}
+// Both lines are counted as one set. Notes and rhythm still get their own scores.
+async function finishTest() {
+  const all = T.done, heard = all.every(d => d.r.heard), add = (k, f) => all.reduce((a, d) => a + d.r[k][f], 0), snare = inst()[5] === 'snr';
+  const n = snare || !heard ? null : { right: add('notes', 'right'), wrong: add('notes', 'wrong'), missed: add('notes', 'missed'), extra: add('notes', 'extra') }, t = heard ? { right: add('rhythm', 'right'), early: add('rhythm', 'early'), late: add('rhythm', 'late'), length: add('rhythm', 'length'), missed: add('rhythm', 'missed'), extra: add('rhythm', 'extra') } : null;
+  [n, t].forEach(p => { if (p) { const bad = Object.keys(p).reduce((a, k) => a + (k === 'right' ? 0 : p[k]), 0); p.pct = percent(p.right, bad); p.pts = points(p.right, bad); } });
+  show('result'); $('result').scrollIntoView({ block: 'nearest' }); $('report').hidden = $('back').hidden = true; $('again').hidden = $('change').hidden = true; $('scores').hidden = $('rule').hidden = !heard; $('resend').hidden = true;
+  if (heard) { $('music').innerHTML = all.map((d, i) => `<p class="lab" style="margin-top:10px">Line ${i + 1}</p>${drawLine(d.line, d.r)}`).join(''); $('legend').hidden = false; $('what').textContent = `Level ${level} test`; const met = t.pts >= 3 && (!n || n.pts >= 3); $('verdict').className = met ? 'verdict good' : 'verdict'; $('verdict').textContent = 'Your test is finished'; $('tip').textContent = met ? 'You met the standard.' : 'You did not meet the standard this time. Your practice lines will show you what to work on.'; showScores(n, t); }
+  else { $('verdict').className = 'verdict bad'; $('verdict').textContent = 'I couldn’t hear enough to score'; $('tip').textContent = 'Tell your director. They can listen to the recording or reopen the test for you.'; }
+  const body = { app: 'sight', does: 'finish', run: T.id, heard, notes: n ? [n.right, n.wrong, n.missed, n.extra] : null, rhythm: t ? [t.right, t.early, t.late, t.length, t.missed, t.extra] : null, about: all.map(d => [d.line.key && `${pretty(d.line.key)} major`, d.line.drums && d.line.drums.slice(0, 2).map(v => v[0]).join('-'), METER_NAME[d.line.sig] || d.line.sig, speedText(d.line)].filter(Boolean).join(', ')).join('; '), line: all.map(d => textOf(d.line)).join(' || '), flags: [...T.flags].join(', ') };
+  T.body = body; T.wantAudio = !!test.rec || snare; sendTest();
+}
+let sending = false;
+async function sendTest() {
+  sending = true; $('resend').hidden = true; const tell = (t, c) => { $('saved').className = c || 'muted'; $('saved').textContent = t; };
+  if (!T.saved) { tell('Saving your score. Keep this page open.'); const r = await post(T.body, 6); T.saved = r.ok; }
+  if (T.saved && T.wantAudio && !T.sent) { tell('Your score is saved. Sending your recording. Keep this page open.'); const audio = await voice(T.waves); T.sent = (await post({ app: 'sight', does: 'recording', run: T.id, audio }, 5, 120000)).ok; }
+  sending = false; const ok = T.saved && (T.sent || !T.wantAudio);
+  tell(ok ? `Saved for your director${T.wantAudio ? ', with your recording' : ''}. You can close this page.` : T.saved ? 'Your score is saved, but the recording did not send. Check your connection and try again.' : 'Not saved yet. Check your connection and try again. Don’t close this page.', ok ? 'good' : 'bad'); $('resend').hidden = ok;
+}
+// Both lines as one sound file, small enough to send.
+async function voice(waves) {
+  const parts = waves.map(([x, r]) => shrink(x, r)), rate = parts[0].rate, gap = Math.round(rate * 0.6), all = new Float32Array(parts.reduce((a, p) => a + p.x.length + gap, 0)); let at = 0; parts.forEach(p => { all.set(p.x, at); at += p.x.length + gap; });
+  const b = new Uint8Array(await wav(all, Math.round(rate)).arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s);
 }
 function stop() { if (busy) close(busy); $('deck').classList.remove('done'); show('setup'); $('go').disabled = false; $('note').className = 'muted'; $('note').textContent = 'Stopped. That line was not scored.'; }
 
@@ -756,7 +1054,9 @@ function keyMistake(line, marks) {
   return `Before you play, check the key signature. You played ${best.letter}${word(best.a + best.by)}, but ${pretty(line.key)} major has ${best.letter}${word(best.a)}.`;
 }
 function tipFor(line, r) {
-  const n = r.notes, t = r.rhythm, key = keyMistake(line, r.marks), count = 'count the hardest measure out loud';
+  const n = r.notes, t = r.rhythm, count = 'count the hardest measure out loud'; if (!n) return t.pts === 4 ? 'Your rhythm was at least 95% right.' : `Before you play, ${count}.`;
+  const key = line.key ? keyMistake(line, r.marks) : '';
+  if (line.drums) return n.pts === 4 && t.pts === 4 ? 'Notes and rhythm were both at least 95% right.' : n.pct < t.pct ? 'Before you play, find the places where you change drums.' : `Before you play, ${count}.`;
   if (r.octave) return `Before you play, check where your first note sits on the staff. You played the whole line an octave too ${r.octave < 0 ? 'low' : 'high'}, so the notes count as wrong.`;
   if (n.pts === 4 && t.pts === 4) return 'Notes and rhythm were both at least 95% right.';
   if (key) return key + (t.pct <= n.pct ? ` Then ${count}.` : '');
@@ -766,25 +1066,30 @@ function tipFor(line, r) {
 
 /* ---------------------------- results ---------------------------------- */
 const many = (n, w, p) => `${n} ${n === 1 ? w : p || w + 's'}`;
+// Snare has no pitches, so its notes score is left out.
+function showScores(n, t) {
+  const part = (id, p, words) => { $(id + 'p').textContent = p.pct + '%'; $(id + 'q').textContent = `Score: ${p.pts}`; $(id + 'd').textContent = words.filter(Boolean).join(', ') || 'No mistakes'; };
+  $('nbox').hidden = !n; if (n) part('n', n, [n.wrong && many(n.wrong, 'wrong note'), n.missed && many(n.missed, 'missed note'), n.extra && many(n.extra, 'extra note')]);
+  part('r', t, [t.early && `${t.early} early`, t.late && `${t.late} late`, t.length && many(t.length, 'wrong length'), t.missed && `${t.missed} missed`, t.extra && `${t.extra} extra`]);
+  $('rule').textContent = `The standard is a 3 or higher${n ? ' in both notes and rhythm' : ' in rhythm. Rolls and rudiments are for you and your director to judge'}. A 4 is 95% or higher, a 3.5 is 90%, a 3 is 80%, and a 2 is 70%.`;
+}
 function results(r) {
-  show('result'); $('scores').hidden = $('rule').hidden = $('report').hidden = $('back').hidden = !r.heard; $('saved').textContent = ''; $('resend').hidden = true;
+  show('result'); $('scores').hidden = $('rule').hidden = $('report').hidden = $('back').hidden = !r.heard; if (r.perc) $('report').hidden = !r.dyn; $('saved').textContent = ''; $('resend').hidden = true;
   $('verdict').className = 'verdict';
   if (!r.heard) { $('verdict').textContent = r.loud < 0.0015 ? 'I couldn’t hear anything' : 'I couldn’t hear enough notes to score'; $('tip').textContent = r.loud < 0.0015 ? 'Check that the right microphone is chosen, then try a new line.' : 'Move closer to the microphone or find a quieter spot, then try a new line.'; $('result').scrollIntoView({ block: 'nearest' }); return; }
-  const n = r.notes, t = r.rhythm, met = n.pts >= 3 && t.pts >= 3;
+  const n = r.notes, t = r.rhythm, met = t.pts >= 3 && (!n || n.pts >= 3);
   $('music').innerHTML = drawLine(line, r); $('legend').hidden = false;
   $('verdict').textContent = met ? 'You met the standard' : 'Not yet'; $('verdict').className = met ? 'verdict good' : 'verdict bad';
   $('tip').textContent = tipFor(line, r);
-  const part = (id, p, words) => { $(id + 'p').textContent = p.pct + '%'; $(id + 'q').textContent = `Score: ${p.pts}`; $(id + 'd').textContent = words.filter(Boolean).join(', ') || 'No mistakes'; };
-  part('n', n, [n.wrong && many(n.wrong, 'wrong note'), n.missed && many(n.missed, 'missed note'), n.extra && many(n.extra, 'extra note')]);
-  part('r', t, [t.early && `${t.early} early`, t.late && `${t.late} late`, t.length && many(t.length, 'wrong length'), t.missed && `${t.missed} missed`, t.extra && `${t.extra} extra`]);
+  showScores(n, t);
   const a = r.art, lines = [], rate = ([x, y], w) => y ? `${x} of ${y} ${w}` : '';
-  lines.push(`<b>Articulation:</b> ${[rate(a.tongued, 'tongued notes sounded tongued'), rate(a.slurred, 'slurred notes sounded slurred')].filter(Boolean).join('; ') || 'not enough clear notes to tell'}.`);
+  if (!r.perc) lines.push(`<b>Articulation:</b> ${[rate(a.tongued, 'tongued notes sounded tongued'), rate(a.slurred, 'slurred notes sounded slurred')].filter(Boolean).join('; ') || 'not enough clear notes to tell'}.`);
   if (r.dyn) lines.push(`<b>Dynamics:</b> ${r.dyn.map(d => `<i>${d.from}</i> to <i>${d.to}</i> in measure ${d.bar + 1}: ${d.db === null ? 'could not tell' : `${d.heard ? 'heard' : 'not clear'} (${Math.abs(d.db)} dB ${d.db < 0 ? 'softer' : 'louder'})`}`).join('; ')}.`);
   $('art').innerHTML = lines.map(x => `<p>${x}</p>`).join('');
   $('odd').textContent = r.holes ? 'Your Chromebook skipped parts of the recording, so this score may be too low. Close other tabs and try a new line.' : r.wireless ? 'Your headphones may be wireless. Wired ones give a fairer rhythm score.' : r.behind > SET.maxDelay * 1000 + 30 ? 'You were behind the click for most of the line.' : '';
   const flags = [r.left && 'left tab', r.wireless && 'long delay', r.holes && 'sound gaps', r.octave && `octave ${r.octave < 0 ? 'low' : 'high'}`, acc.s && 'more study', acc.t && 'slower', acc.l && 'larger'].filter(Boolean).join(', ');
-  last = { id: 'sr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), body: { app: 'sight', mode: 'Practice', level, instrument: line.inst[0], key: line.key, concert: line.concert, meter: line.sig, tempo: line.tempo,
-    notes: [n.right, n.wrong, n.missed, n.extra], rhythm: [t.right, t.early, t.late, t.length, t.missed, t.extra], tongued: a.tongued, slurred: a.slurred, dynamics: r.dyn ? r.dyn.map(d => `${d.from}-${d.to} ${d.db === null ? '?' : d.heard ? 'yes' : 'no'}`).join(', ') : '', delay: r.behind, flags, line: textOf(line) } };
+  last = { id: 'sr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), body: { app: 'sight', mode: 'Practice', level, instrument: line.inst[0], key: line.key, concert: line.concert, meter: line.sig, tempo: line.tempo, unit: line.unit,
+    notes: n ? [n.right, n.wrong, n.missed, n.extra] : null, rhythm: [t.right, t.early, t.late, t.length, t.missed, t.extra], tongued: a.tongued, slurred: a.slurred, dynamics: r.dyn ? r.dyn.map(d => `${d.from}-${d.to} ${d.db === null ? '?' : d.heard ? 'yes' : 'no'}`).join(', ') : '', delay: r.behind, flags, line: textOf(line) } };
   save(last); $('result').scrollIntoView({ block: 'nearest' });
 }
 function tell(x) {
@@ -803,12 +1108,17 @@ async function save(x) {
   }
   waiting.delete(x); tell(x);
 }
-addEventListener('beforeunload', e => { if (waiting.size) e.preventDefault(); });
-$('go').onclick = $('again').onclick = start; $('stop').onclick = stop; $('ins').onchange = about;
+addEventListener('beforeunload', e => { if (waiting.size || sending || T && T.open && !T.saved) e.preventDefault(); });
+$('go').onclick = $('again').onclick = $('next').onclick = start; $('stop').onclick = stop; $('ins').onchange = about;
 $('change').onclick = () => { forget(); $('note').textContent = ''; show('setup'); };
-$('resend').onclick = () => { if (last && last.state === 'no') { $('resend').hidden = true; save(last); } };
+$('resend').onclick = () => { if (test) return sendTest(); if (last && last.state === 'no') { $('resend').hidden = true; save(last); } };
 document.querySelectorAll('[data-level]').forEach(b => { b.onclick = () => pickLevel(+b.dataset.level); });
 pickLevel(level);
+if (test) {
+  const p = PARTS[test.part] ? test.part : '';
+  $('title').textContent = `Sight-reading test: Level ${level}${p ? `, ${p.toLowerCase()}` : ''}`; $('levelbox').hidden = true; $('go').textContent = 'Start the test'; $('link').textContent = me.n ? `For ${me.n}. The score saves to this student.` : 'Your score saves for your director.';
+  $('testnote').hidden = false; $('testnote').innerHTML = `<p><b>You will play 2 new lines, one time each. You get one attempt at this test.</b> Both lines count together for your score. Your attempt starts when the first line appears, so get your sound and your headphones ready first.</p>${test.rec || p === 'Snare' ? '<p><b>You are being recorded.</b> Your director can listen to this test and adjust your score.</p>' : ''}`;
+}
 
 </script>
 </body>
